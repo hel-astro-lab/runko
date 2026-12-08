@@ -66,9 +66,10 @@ target_compile_options(runko_warnings
 )
 
 # -Wmaybe-uninitialized resulted in cryptic false positives with some optimizations.
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(runko_warnings INTERFACE -Wno-error=maybe-uninitialized)
-endif()
+target_compile_options(runko_warnings
+  INTERFACE
+  $<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-error=maybe-uninitialized>
+)
 
 add_subdirectory(external/tyvi)
 add_subdirectory(external/entt)
