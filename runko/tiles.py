@@ -165,6 +165,18 @@ class ProxyTile:
         self.sim_context.eval((actions.advance_reflector_walls, actions.current_context))
 
 
+    def register_absorbing_boundary(self, bc):
+        self.sim_context.eval((actions.register_absorbing_boundary, actions.current_context, bc))
+
+
+    def apply_absorbing_boundaries_to_particles(self):
+        self.sim_context.eval((actions.prtcl_apply_absorbing_boundaries, actions.current_context))
+
+
+    def apply_absorbing_boundaries_to_fields(self, mode):
+        self.sim_context.eval((actions.grid_apply_absorbing_boundaries, actions.current_context, mode))
+
+
     def pack_outgoing_particles(self):
         if on_main_rank():
             self._logger.warn("pack_outgoing_particles is depricated and implemented as no-op.")

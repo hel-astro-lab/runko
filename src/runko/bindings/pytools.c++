@@ -5,6 +5,7 @@
 
 #include "pybind11/operators.h"
 #include "runko/communication_common.h"
+#include "runko/boundaries_common.h"
 #include "runko/particles_common.h"
 #include "runko/tools/gpu_memory.h"
 
@@ -37,6 +38,8 @@ void bind_tools(pybind11::module& m)
   m.def("_get_gpu_mem_kB", &runko::get_gpu_mem_kB,
         "Return GPU device memory in use (kB), or -1 on CPU backend.");
 
+  py::class_<runko::absorbing_boundary>(m_3d, "absorbing_boundary")
+    .def(py::init(/* how this is constructed, see antenna for example*/));
 }
 
 } // end of namespace tools

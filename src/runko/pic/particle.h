@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "runko/boundaries_common.h"
 #include "runko/communication_common.h"
 #include "runko/emf/yee_lattice.h"
 #include "runko/mdgrid_common.h"
@@ -257,6 +258,9 @@ public:
     runko::VecGrid<emf::YeeLattice::value_type>& correction_J,
     const std::array<value_type, 3> lattice_origo_coordinates,
     double cfl);
+
+  /// Apply an absorbing boundary to particles.
+  void apply_absorbing_boundary(const runko::absorbing_boundary& bc /* what else? */);
 
   /// Returns total kinetic energy of particless.
   ///

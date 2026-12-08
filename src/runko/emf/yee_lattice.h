@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "runko/boundaries_common.h"
 #include "runko/communication_common.h"
 #include "runko/emf/common.h"
 #include "runko/emf/edge_bc.h"
@@ -319,6 +320,9 @@ public:
   /// with no inner loops, ensuring #pragma omp simd on the innermost dimension.
   void
     apply_edge_bc(const struct edge_bc& bc, std::size_t width, runko::comm_mode mode);
+
+  /// Apply an absorbing boundary to the fields.
+  void apply_absorbing_boundary(const runko::absorbing_boundary&, runko::comm_mode);
 
   /// Set J = 0 everywhere including in halo.
   void clear_current();

@@ -7,6 +7,7 @@
 #include "runko/actions/args.h"
 #include "runko/actions/emf.h"
 #include "runko/actions/env.h"
+#include "runko/actions/global_boundaries.h"
 #include "runko/actions/pic.h"
 #include "runko/comm/cartesian_grid.h"
 #include "runko/comm/external.h"
@@ -353,6 +354,32 @@ tyvi::actions::sexpr
         return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
                  args) |
                te::then(&pic::advance_reflector_walls) |
+               te::then([] { return ta::null; });
+      } }),
+    timed_procedure(
+      runko::symbol::register_absorbing_boundary,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        return parse_atom_args<
+                 std::reference_wrapper<runko::simulation_context>,
+                 runko::absorbing_boundary>(args) |
+               te::then(&runko::register_absorbing_boundary) |
+               te::then([] { return ta::null; });
+      } }),
+    timed_procedure(
+      runko::symbol::prtcl_apply_absorbing_boundaries,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
+                 args) |
+               te::then(&runko::apply_absorbing_boundaries_to_particles) |
+               te::then([] { return ta::null; });
+      } }),
+    timed_procedure(
+      runko::symbol::grid_apply_absorbing_boundaries,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        return parse_atom_args<
+                 std::reference_wrapper<runko::simulation_context>,
+                 runko::comm_mode>(args) |
+               te::then(&runko::apply_absorbing_boundaries_to_fields) |
                te::then([] { return ta::null; });
       } }),
     timed_procedure(

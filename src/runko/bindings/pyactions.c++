@@ -7,6 +7,7 @@
 #include "pybind11/stl.h"
 #include "runko/actions/emf.h"
 #include "runko/actions/env.h"
+#include "runko/actions/global_boundaries.h"
 #include "runko/actions/pic.h"
 #include "runko/comm/cartesian_grid.h"
 #include "runko/comm/pic.h"
@@ -70,6 +71,8 @@ ta::sexpr
     return obj.cast<emf::edge_bc>();
   } else if(py::isinstance<pic::reflector_wall>(obj)) {
     return obj.cast<pic::reflector_wall>();
+  } else if(py::isinstance<runko::absorbing_boundary>(obj)) {
+    return obj.cast<runko::absorbing_boundary>();
   } else if(py::isinstance<py::list>(obj)) {
     return obj.cast<py::list>();
   } else if(py::isinstance<py::tuple>(obj)) {
@@ -173,6 +176,11 @@ void
     gather_shared_data.template operator()<pic::reflectors>("reflectors");
     gather_shared_data.template operator()<emf::boundary_conditions>(
       "emf::boundary_conditions");
+
+    if(other_sim.tiles.ctx().contains<runko::absorbing_boundaries>()) {
+      sim.tiles.ctx().emplace<runko::absorbing_boundaries>(
+        other_sim.tiles.ctx().get<runko::absorbing_boundaries>());
+    }
 
     if(const auto p = other_sim.tiles.try_get<pic::particle_containers>(other_id)) {
       sim.tiles.emplace<pic::particle_containers>(id, std::move(*p));
@@ -552,6 +560,13 @@ void
     .value("register_reflector_wall", runko::symbol::register_reflector_wall)
     .value("reflect_particles", runko::symbol::reflect_particles)
     .value("advance_reflector_walls", runko::symbol::advance_reflector_walls)
+    .value("register_absorbing_boundary", runko::symbol::register_absorbing_boundary)
+    .value(
+      "prtcl_apply_absorbing_boundaries",
+      runko::symbol::prtcl_apply_absorbing_boundaries)
+    .value(
+      "grid_apply_absorbing_boundaries",
+      runko::symbol::grid_apply_absorbing_boundaries)
     .value("emf_snapshot", runko::symbol::emf_snapshot)
     .value("prtcl_snapshot", runko::symbol::prtcl_snapshot)
     .value("spectra_snapshot", runko::symbol::spectra_snapshot)

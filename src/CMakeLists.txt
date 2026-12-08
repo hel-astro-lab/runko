@@ -19,11 +19,13 @@ set (TOOLS_FILES
      ./runko/actions/sim_env.c++
      ./runko/actions/emf.c++
      ./runko/actions/pic.c++
+     ./runko/actions/global_boundaries.c++
      )
 
 set (EMF_FILES
      ./runko/bindings/pyemf.c++
      ./runko/emf/yee_lattice.c++
+     ./runko/emf/yee_lattice_bc.c++
      ./runko/emf/yee_lattice_fdtd2.c++
      ./runko/emf/yee_lattice_stencil.c++
      ./runko/emf/yee_lattice_current_filter_binomial2.c++
@@ -32,6 +34,7 @@ set (EMF_FILES
 set (PIC_FILES
      ./runko/bindings/pypic.c++
      ./runko/pic/particle.c++
+     ./runko/pic/particle_bc.c++
      ./runko/pic/particle_current_zigzag_1st.c++
      ./runko/pic/reflector_wall.c++
      )

@@ -203,7 +203,11 @@ class Simulation:
                 self._simulation_context.eval((symbol, actions.current_context))
 
             elif method.startswith("grid_"):
-                symbol = getattr(actions, method[len("grid_"):])
+                try:
+                    symbol = getattr(actions, method[len("grid_"):])
+                except AttributeError:
+                    symbol = getattr(actions, method)
+
                 self._simulation_context.eval((symbol, actions.current_context, *vargs))
 
             elif method.startswith("io_"):
