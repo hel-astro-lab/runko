@@ -4,6 +4,7 @@
 set(TESTS_TO_RUN
     unit_testing
     parse_atom_args
+    algorithm_same_elements
 )
 
 foreach(test ${TESTS_TO_RUN})
