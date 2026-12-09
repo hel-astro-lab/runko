@@ -20,6 +20,7 @@
 #include "tyvi/actions_ast.h"
 #include "tyvi/actions_eval.h"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstddef>
@@ -153,8 +154,20 @@ void
     }
 
     if(other_sim.tiles.ctx().contains<emf::antennas>()) {
-      sim.tiles.ctx().emplace<emf::antennas>(
-        other_sim.tiles.ctx().get<emf::antennas>());
+      if(sim.tiles.ctx().contains<emf::antennas>()) {
+        if(not(
+             sim.tiles.ctx().get<emf::antennas>() ==
+             other_sim.tiles.ctx().get<emf::antennas>())) {
+          throw std::logic_error {
+            "pyactions.c++:add_tiles: trying to add tile from simulation_context which "
+            "contains incompatible antennas. Note that antennas are not tile specific "
+            "and thus must match between all the proxy tiles."
+          };
+        }
+      } else {
+        sim.tiles.ctx().emplace<emf::antennas>(
+          other_sim.tiles.ctx().get<emf::antennas>());
+      }
     }
 
     if(const auto p = other_sim.tiles.try_get<pic::particle_containers>(other_id)) {

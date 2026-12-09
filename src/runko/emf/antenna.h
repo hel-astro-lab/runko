@@ -32,14 +32,20 @@ struct antenna_mode {
 
   struct wave_vector {
     toolbox::Vec3<value_type> k;
+
+    [[nodiscard]] constexpr bool operator==(const wave_vector&) const = default;
   };
   struct wave_number {
     toolbox::Vec3<value_type> n;
+
+    [[nodiscard]] constexpr bool operator==(const wave_number&) const = default;
   };
 
   toolbox::Vec3<value_type> A;
   std::variant<wave_vector, wave_number> wave_data;
   std::optional<std::vector<std::complex<value_type>>> lap_coeffs {};
+
+  [[nodiscard]] constexpr bool operator==(const antenna_mode&) const = default;
 };
 
 }  // namespace emf

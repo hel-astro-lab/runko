@@ -242,9 +242,40 @@ def emf_antenna_sanity_check():
     mpi_unittest.assertDeferredResults(asserts)
 
 
+def emf_incompatible_antennas():
+    """
+    Make sure that trying to use incompatible antennas throws.
+    """
+    conf, tile_grid = create_test_grid()
+
+    E0 = lambda x, y, z: (1, 2, 3)
+    B0 = lambda x, y, z: (4, 5, 6)
+    J0 = lambda x, y, z: (0, 0, 0)
+
+    n = 1
+
+    for idx in tile_grid.local_tile_indices():
+        tile = runko.emf.threeD.Tile(idx, conf)
+        antenna = runko.emf.threeD.antenna_mode(A=(1, n, 3), k=(1, 2, 3))
+        n += 1
+        tile.register_antenna(antenna)
+        tile_grid.add_tile(tile, idx)
+
+    ok = False
+
+    try:
+        simulation = tile_grid.configure_simulation(conf)
+    except Exception as e:
+        ok = "antenna" in f"{e}"
+
+    mpi_unittest.assertEqual(ok, True)
+
+
+
 
 if __name__ == "__main__":
     _ = runko.actions.RuntimeInstance()
     emf_communication()
     emf_J_exchange()
     emf_antenna_sanity_check()
+    emf_incompatible_antennas()

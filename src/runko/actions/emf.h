@@ -8,6 +8,7 @@
 #include "runko/emf/edge_bc.h"
 #include "runko/emf/yee_lattice.h"
 #include "runko/simulation_context.h"
+#include "runko/tools/algorithm.h"
 #include "tyvi/actions_ast.h"
 
 #include <functional>
@@ -51,6 +52,10 @@ tyvi::actions::sexpr_sender
 
 struct antennas {
   std::vector<emf::antenna_mode> modes;
+
+  /// It does not matter in which order the modes are.
+  [[nodiscard]] constexpr bool operator==(const antennas& other) const
+  { return toolbox::same_elements(this->modes, other.modes); }
 };
 
 /// Registers a given antenna to as a entt::registry context variable.
