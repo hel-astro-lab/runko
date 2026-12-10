@@ -2,7 +2,12 @@ Installation
 ############
 
 This section contains installation instructions for users of runko.
-See the developer notes for a development-friendly installation.
+
+.. tip::
+
+   If you plan to modify runko (most users eventually do), install it instead
+   from a local clone of the repository as an editable install, see :doc:`dev-workflow`.
+   The requirements below are the same for both installation methods.
 
 .. note::
 
@@ -47,7 +52,12 @@ Common requirements:
 
          apt install cmake g++-14 libopenmpi-dev python3 python3-venv pip libpython3-all-dev git libboost-all-dev
 
-      For cpu backend, CMake might not use ``g++-14`` automatically and it needs to be specified explicitly as the C++ compiler.
+      The default ``g++`` of Ubuntu 24.04 is GCC 13, which lacks C++23 features runko needs
+      (e.g. ``<print>``), so ``g++-14`` has to be chosen explicitly for the cpu backend:
+
+      .. code:: shell
+
+         export CXX=g++-14
 
 
 Backend specific requirements:
