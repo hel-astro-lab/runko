@@ -98,6 +98,14 @@ class ProxyTile:
         return self.sim_context.eval((actions.apply_edge_bcs, actions.current_context, mode))
 
 
+    def register_star_bc(self, star_bc):
+        return self.sim_context.eval((actions.register_star_bc, actions.current_context, star_bc))
+
+
+    def apply_star_bcs(self, mode, lap=0.0):
+        return self.sim_context.eval((actions.apply_star_bcs, actions.current_context, mode, float(lap)))
+
+
     def get_positions(self, ptype: int):
         self.sim_context.eval(self._ensure_prtcls)
         return self.sim_context.get_positions(self.tile_id, ptype)

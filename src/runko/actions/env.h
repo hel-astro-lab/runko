@@ -32,6 +32,8 @@ enum class symbol : std::uint8_t {
   apply_edge_bc,
   apply_edge_bcs,
   clear_bcs,
+  register_star_bc,
+  apply_star_bcs,
   ensure_constructed_particle_containers,
   inject_to_each_cell,
   inject,

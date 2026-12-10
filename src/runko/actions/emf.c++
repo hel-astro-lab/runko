@@ -755,4 +755,45 @@ ta::sexpr_sender
          });
 }
 
+void
+  register_star_bc(runko::simulation_context& sim, const emf::star_bc& bc)
+{
+  std::ignore = sim.set_context_variable(emf::star_boundary_conditions {});
+  auto& bcs   = sim.get_context_variable<emf::star_boundary_conditions>();
+  bcs.stars.push_back(bc);
+}
+
+ta::sexpr_sender
+  apply_star_bcs(runko::simulation_context& x, const runko::comm_mode y, const double lap)
+{
+  if(not x.has_context_variable<emf::star_boundary_conditions>()) {
+    return te::just(ta::null);
+  }
+  const auto cfl = x.config.template get_or_throw<double>("cfl");
+
+  return te::just(
+           std::ref(x),
+           y,
+           std::cref(x.get_context_variable<emf::star_boundary_conditions>())) |
+         te::then([cfl, lap](
+                    runko::simulation_context& sim,
+                    const auto mode,
+                    const emf::star_boundary_conditions& bcs) {
+           for(auto&& [_, yee, idx]: sim.view_tiles<
+                                     emf::YeeLattice,
+                                     runko::cartesian_index<3>,
+                                     runko::local_tile_tag>()) {
+
+             const auto coords =
+               global_coordinates(sim, idx.template as<double>().data);
+
+             for(const auto& s: bcs.stars) {
+               emf::apply_star_bc(yee, s, coords, mode, cfl, lap);
+             }
+           }
+
+           return ta::null;
+         });
+}
+
 }  // namespace emf

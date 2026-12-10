@@ -27,6 +27,7 @@ set (EMF_FILES
      ./runko/emf/yee_lattice_fdtd2.c++
      ./runko/emf/yee_lattice_stencil.c++
      ./runko/emf/yee_lattice_current_filter_binomial2.c++
+     ./runko/emf/star_bc.c++
      )
 
 set (PIC_FILES

@@ -8,10 +8,12 @@
 #include "runko/communication_common.h"
 #include "runko/emf/antenna.h"
 #include "runko/emf/edge_bc.h"
+#include "runko/emf/star_bc.h"
 #include "runko/tools/config_parser.h"
 #include "tyvi/mdgrid_buffer.h"
 #include "tyvi/mdspan.h"
 
+#include <array>
 #include <complex>
 #include <memory>
 #include <tuple>
@@ -162,5 +164,45 @@ void
     .def_readwrite("E_components", &EBC::E_components)
     .def_readwrite("B_components", &EBC::B_components)
     .def_readwrite("J_components", &EBC::J_components);
+
+  // star boundary condition struct (prototype: tua/fdtd3d_star.py class Star)
+  using SBC = emf::star_bc;
+  using svt = SBC::value_type;
+  py::class_<SBC>(m_3d, "star_bc")
+    .def(
+      py::init([](std::array<svt, 3> cen,
+                  svt rad_star,
+                  svt b_depth,
+                  svt delta_e,
+                  svt delta_b,
+                  svt B0,
+                  svt chi,
+                  svt rad_lc) {
+        return SBC { .cen      = cen,
+                     .rad_star = rad_star,
+                     .b_depth  = b_depth,
+                     .delta_e  = delta_e,
+                     .delta_b  = delta_b,
+                     .B0       = B0,
+                     .chi      = chi,
+                     .rad_lc   = rad_lc };
+      }),
+      py::kw_only(),
+      py::arg("cen")      = std::array<svt, 3> { 0, 0, 0 },
+      py::arg("rad_star") = svt { 0 },
+      py::arg("b_depth")  = svt { 1 },
+      py::arg("delta_e")  = svt { 0.5 },
+      py::arg("delta_b")  = svt { 0.5 },
+      py::arg("B0")       = svt { 0 },
+      py::arg("chi")      = svt { 0 },
+      py::arg("rad_lc")   = svt { 0 })
+    .def_readwrite("cen", &SBC::cen)
+    .def_readwrite("rad_star", &SBC::rad_star)
+    .def_readwrite("b_depth", &SBC::b_depth)
+    .def_readwrite("delta_e", &SBC::delta_e)
+    .def_readwrite("delta_b", &SBC::delta_b)
+    .def_readwrite("B0", &SBC::B0)
+    .def_readwrite("chi", &SBC::chi)
+    .def_readwrite("rad_lc", &SBC::rad_lc);
 }
 }  // namespace emf

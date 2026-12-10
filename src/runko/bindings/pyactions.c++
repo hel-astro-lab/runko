@@ -67,6 +67,8 @@ ta::sexpr
     return obj.cast<emf::antenna_mode>();
   } else if(py::isinstance<emf::edge_bc>(obj)) {
     return obj.cast<emf::edge_bc>();
+  } else if(py::isinstance<emf::star_bc>(obj)) {
+    return obj.cast<emf::star_bc>();
   } else if(py::isinstance<pic::reflector_wall>(obj)) {
     return obj.cast<pic::reflector_wall>();
   } else if(py::isinstance<py::list>(obj)) {
@@ -521,6 +523,8 @@ void
     .value("apply_edge_bc", runko::symbol::apply_edge_bc)
     .value("apply_edge_bcs", runko::symbol::apply_edge_bcs)
     .value("clear_bcs", runko::symbol::clear_bcs)
+    .value("register_star_bc", runko::symbol::register_star_bc)
+    .value("apply_star_bcs", runko::symbol::apply_star_bcs)
     .value(
       "ensure_constructed_particle_containers",
       runko::symbol::ensure_constructed_particle_containers)

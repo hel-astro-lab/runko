@@ -222,6 +222,26 @@ tyvi::actions::sexpr
                te::let_value(&emf::apply_edge_bcs);
       } }),
     timed_procedure(
+      runko::symbol::register_star_bc,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        return parse_atom_args<
+                 std::reference_wrapper<runko::simulation_context>,
+                 emf::star_bc>(args) |
+               te::then(&emf::register_star_bc) | te::then([] { return ta::null; });
+      } }),
+    timed_procedure(
+      runko::symbol::apply_star_bcs,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        // Optional third argument: time in laps (a float), default 0.
+        return parse_atom_args<
+                 std::reference_wrapper<runko::simulation_context>,
+                 runko::comm_mode,
+                 runko::opt_arg<double>>(args) |
+               te::let_value([](auto sim, const auto mode, const auto lap) {
+                 return emf::apply_star_bcs(sim, mode, lap.value_or(0.0));
+               });
+      } }),
+    timed_procedure(
       runko::symbol::clear_bcs,
       ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
         return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
