@@ -153,58 +153,26 @@ void
       sim.tiles.emplace<emf::YeeLattice>(id, std::move(*yee));
     }
 
-    if(other_sim.tiles.ctx().contains<emf::antennas>()) {
-      if(sim.tiles.ctx().contains<emf::antennas>()) {
-        if(not(
-             sim.tiles.ctx().get<emf::antennas>() ==
-             other_sim.tiles.ctx().get<emf::antennas>())) {
-          throw std::logic_error {
-            "pyactions.c++:add_tiles: trying to add tile from simulation_context which "
-            "contains incompatible antennas. Note that antennas are not tile specific "
-            "and thus must match between all the proxy tiles."
-          };
+    auto gather_shared_data = [&]<typename T>(const auto name) {
+      if(other_sim.tiles.ctx().contains<T>()) {
+        if(sim.tiles.ctx().contains<T>()) {
+          if(not(sim.tiles.ctx().get<T>() == other_sim.tiles.ctx().get<T>())) {
+            throw std::logic_error { std::format(
+              "pyactions.c++:add_tiles: trying to add tile from simulation_context "
+              "which contains incompatible {}. Note that these are not tile "
+              "specific and thus must match between all the proxy tiles.",
+              name) };
+          }
+        } else {
+          sim.tiles.ctx().emplace<T>(other_sim.tiles.ctx().get<T>());
         }
-      } else {
-        sim.tiles.ctx().emplace<emf::antennas>(
-          other_sim.tiles.ctx().get<emf::antennas>());
       }
-    }
+    };
 
-    if(other_sim.tiles.ctx().contains<pic::reflectors>()) {
-      if(sim.tiles.ctx().contains<pic::reflectors>()) {
-        if(not(
-             sim.tiles.ctx().get<pic::reflectors>() ==
-             other_sim.tiles.ctx().get<pic::reflectors>())) {
-          throw std::logic_error {
-            "pyactions.c++:add_tiles: trying to add tile from simulation_context"
-            "which contains incompatible refelctors. Note that reflectors are not tile "
-            "specific and"
-            "thus must match between all the proxy tiles."
-          };
-        }
-      } else {
-        sim.tiles.ctx().emplace<pic::reflectors>(
-          other_sim.tiles.ctx().get<pic::reflectors>());
-      }
-    }
-
-    if(other_sim.tiles.ctx().contains<emf::boundary_conditions>()) {
-      if(sim.tiles.ctx().contains<emf::boundary_conditions>()) {
-        if(not(
-             sim.tiles.ctx().get<emf::boundary_conditions>() ==
-             other_sim.tiles.ctx().get<emf::boundary_conditions>())) {
-          throw std::logic_error {
-            "pyactions.c++:add_tiles: trying to add tile from simulation_context which "
-            "contains incompatible emf::boundary_conditions. Note that these are not "
-            "tile specific "
-            "and thus must match between all the proxy tiles."
-          };
-        }
-      } else {
-        sim.tiles.ctx().emplace<emf::boundary_conditions>(
-          other_sim.tiles.ctx().get<emf::boundary_conditions>());
-      }
-    }
+    gather_shared_data.template operator()<emf::antennas>("antennas");
+    gather_shared_data.template operator()<pic::reflectors>("reflectors");
+    gather_shared_data.template operator()<emf::boundary_conditions>(
+      "emf::boundary_conditions");
 
     if(const auto p = other_sim.tiles.try_get<pic::particle_containers>(other_id)) {
       sim.tiles.emplace<pic::particle_containers>(id, std::move(*p));
