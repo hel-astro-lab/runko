@@ -17,6 +17,7 @@
 #include "runko/pic/reflector_wall.h"
 #include "runko/runtime.h"
 #include "runko/simulation_context.h"
+#include "runko/tools/magic_enum/magic_enum_utility.hpp"
 #include "tyvi/actions_ast.h"
 #include "tyvi/actions_eval.h"
 
@@ -501,6 +502,23 @@ std::vector<std::string>
   return result;
 }
 
+template<typename T>
+void
+  export_enum(py::module &m, auto name)
+{
+  auto e = py::enum_<T>(m, name);
+  // magic_enum::enum_name returns std::string_view and pybind11 excepts const char *.
+  // std::string is for making sure the string is null terminated.
+  auto enum_name = std::string {};
+  magic_enum::enum_for_each<T>([&](auto val) {
+    static constexpr T x = val;
+
+    enum_name = magic_enum::enum_name(x);
+    e.value(enum_name.c_str(), x);
+  });
+  e.export_values();
+}
+
 }  // namespace
 
 
@@ -509,62 +527,9 @@ namespace actions {
 void
   bind_actions(py::module &m_sub)
 {
-  py::enum_<ta::intrinsic>(m_sub, "intrinsic")
-    .value("car", ta::intrinsic::car)
-    .value("cdr", ta::intrinsic::cdr)
-    .value("quote", ta::intrinsic::quote)
-    .export_values();
 
-  py::enum_<runko::symbol>(m_sub, "symbol")
-    .value("print", runko::symbol::print)
-    .value("println", runko::symbol::println)
-    .value("format", runko::symbol::format)
-    .value("version", runko::symbol::version)
-    .value("mt_showcase", runko::symbol::mt_showcase)
-    .value("comm_local", runko::symbol::comm_local)
-    .value("comm_external", runko::symbol::comm_external)
-    .value("current_context", runko::symbol::current_context)
-    .value(
-      "ensure_constructed_yee_lattices",
-      runko::symbol::ensure_constructed_yee_lattices)
-    .value("set_EBJ", runko::symbol::set_EBJ)
-    .value("batch_set_EBJ", runko::symbol::batch_set_EBJ)
-    .value("add_current", runko::symbol::add_current)
-    .value("register_antenna", runko::symbol::register_antenna)
-    .value("deposit_antenna_current", runko::symbol::deposit_antenna_current)
-    .value("push_e", runko::symbol::push_e)
-    .value("push_half_b", runko::symbol::push_half_b)
-    .value("filter_current", runko::symbol::filter_current)
-    .value("register_edge_bc", runko::symbol::register_edge_bc)
-    .value("apply_edge_bc", runko::symbol::apply_edge_bc)
-    .value("apply_edge_bcs", runko::symbol::apply_edge_bcs)
-    .value("clear_bcs", runko::symbol::clear_bcs)
-    .value(
-      "ensure_constructed_particle_containers",
-      runko::symbol::ensure_constructed_particle_containers)
-    .value("inject_to_each_cell", runko::symbol::inject_to_each_cell)
-    .value("inject", runko::symbol::inject)
-    .value("batch_inject_to_cells", runko::symbol::batch_inject_to_cells)
-    .value("batch_inject_in_x_stripe", runko::symbol::batch_inject_in_x_stripe)
-    .value("push_particles", runko::symbol::push_particles)
-    .value("deposit_current", runko::symbol::deposit_current)
-    .value("sort_particles", runko::symbol::sort_particles)
-    .value("register_reflector_wall", runko::symbol::register_reflector_wall)
-    .value("reflect_particles", runko::symbol::reflect_particles)
-    .value("advance_reflector_walls", runko::symbol::advance_reflector_walls)
-    .value("emf_snapshot", runko::symbol::emf_snapshot)
-    .value("prtcl_snapshot", runko::symbol::prtcl_snapshot)
-    .value("spectra_snapshot", runko::symbol::spectra_snapshot)
-    .value("average_B_energy_density", runko::symbol::average_B_energy_density)
-    .value("average_E_energy_density", runko::symbol::average_E_energy_density)
-    .value("average_kinetic_energy", runko::symbol::average_kinetic_energy)
-    .value(
-      "set_periodic_cartesian_neighbors",
-      runko::symbol::set_periodic_cartesian_neighbors)
-    .value("set_cartesian_comm_infos", runko::symbol::set_cartesian_comm_infos)
-    .value("sequence", runko::symbol::sequence)
-    .value("parallel", runko::symbol::parallel)
-    .export_values();
+  export_enum<ta::intrinsic>(m_sub, "intrisic");
+  export_enum<runko::symbol>(m_sub, "symbol");
 
   m_sub.def("empty_context_eval", &::empty_context_eval);
 
