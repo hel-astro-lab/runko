@@ -7,6 +7,7 @@
 #include "runko/particles_common.h"
 #include "runko/pic/particle.h"
 #include "runko/simulation_context.h"
+#include "runko/tools/algorithm.h"
 #include "tyvi/actions_ast.h"
 
 #include <functional>
@@ -90,6 +91,10 @@ void sort_particles(runko::simulation_context&);
 
 struct reflectors {
   std::vector<pic::reflector_wall> walls;
+
+  /// It does not matter in which order the walls are.
+  [[nodiscard]] constexpr bool operator==(const reflectors& other) const
+  { return toolbox::same_elements(this->walls, other.walls); }
 };
 
 struct correction_J {

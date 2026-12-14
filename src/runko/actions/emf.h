@@ -80,6 +80,11 @@ tyvi::actions::sexpr_sender filter_current(runko::simulation_context&);
 
 struct boundary_conditions {
   std::vector<emf::edge_bc> edges;
+
+
+  /// It does not matter in which order the edge bcs are.
+  [[nodiscard]] constexpr bool operator==(const boundary_conditions& other) const
+  { return toolbox::same_elements(this->edges, other.edges); }
 };
 
 /// Registers a given edge_bc to as a entt::registry context variable.
