@@ -131,6 +131,22 @@ def assertEqualDeferred(a, b) -> DeferredAssertResult:
         return DeferredAssertResult(msg)
 
 
+def assertLessThanDeferred(a, b) -> DeferredAssertResult:
+    if a < b:
+        return DeferredAssertResult("")
+    else:
+        msg = format_error_msg(f"{a} !< {b}", caller_location())
+        return DeferredAssertResult(msg)
+
+
+def assertGreaterThanDeferred(a, b) -> DeferredAssertResult:
+    if a > b:
+        return DeferredAssertResult("")
+    else:
+        msg = format_error_msg(f"{a} !> {b}", caller_location())
+        return DeferredAssertResult(msg)
+
+
 def assertDeferredResults(results: list[DeferredAssertResult]) -> None:
     """
     Assert that all given results pass on every rank,
