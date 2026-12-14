@@ -6,6 +6,10 @@ Nano unittest library for MPI related tests.
 """
 
 from dataclasses import dataclass
+import inspect
+import os
+import sys
+
 
 import runko
 
@@ -25,7 +29,47 @@ def _gather_error_msgs(msg: str):
             concatted_msg += msg
 
         if not passes:
-            raise RuntimeError(concatted_msg)
+            print(concatted_msg)
+            exit(1)
+
+
+def format_error_msg(msg: str, fi: inspect.FrameInfo) -> str:
+    path = fi.filename
+
+    pos = getattr(fi, "positions", None)
+    header = f"{path}:{fi.lineno}:\n{msg}"
+
+    if not fi.code_context:
+        return header
+
+    if len(fi.code_context) != 1:
+        raise NotImplementedError()
+
+    raw = fi.code_context[0].rstrip("\n")
+    stripped = raw.lstrip()
+    indent = len(raw) - len(stripped)
+    lines = [header, f"    {stripped}"]
+
+    # Caret underline for the failing expression, only if it's on one line.
+    col = pos.col_offset if pos and pos.col_offset is not None else None
+    if pos and col is not None and pos.end_col_offset is not None \
+            and pos.end_lineno == pos.lineno:
+        start = max(col - indent, 0)
+        width = max(pos.end_col_offset - col, 1)
+        lines.append("    " + " " * start + "^" * width)
+
+    return "\n".join(lines) + "\n"
+
+
+def caller_location() -> inspect.FrameInfo:
+    """Returns frame info of the caller of the function which called this."""
+    stack = inspect.stack(context=1)
+    try:
+        return stack[2]
+    except IndexError:
+        raise RuntimeError("caller_location must be invoked from a function.")
+    finally:
+        del stack # Break frame reference cycles (recommended by the docs).
 
 
 def assertEqual(a, b) -> None:
@@ -83,7 +127,8 @@ def assertEqualDeferred(a, b) -> DeferredAssertResult:
     if a == b:
         return DeferredAssertResult("")
     else:
-        return DeferredAssertResult(f"rank {_rank()}: {a} != {b}\n")
+        msg = format_error_msg(f"{a} != {b}", caller_location())
+        return DeferredAssertResult(msg)
 
 
 def assertDeferredResults(results: list[DeferredAssertResult]) -> None:
@@ -92,9 +137,10 @@ def assertDeferredResults(results: list[DeferredAssertResult]) -> None:
     i.e. has to be called on every rank.
     """
 
-    concatted_err_msg = ""
+    header = f"on rank {_rank()}:\n"
 
+    concatted_err_msg = ""
     for result in results:
         concatted_err_msg += result.error_msg
 
-    _gather_error_msgs(concatted_err_msg)
+    _gather_error_msgs(header + concatted_err_msg if len(concatted_err_msg) != 0 else "")
