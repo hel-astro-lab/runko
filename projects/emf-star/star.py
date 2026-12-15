@@ -164,6 +164,7 @@ if __name__ == "__main__":
         if lap % conf.io_output_interval == 0:
             x.io_average_E_energy_density()
             x.io_average_B_energy_density()
+            x.io_emf_snapshot() 
 
     simulation.for_each_lap(simulation_step)
 
