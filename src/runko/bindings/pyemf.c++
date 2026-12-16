@@ -8,7 +8,7 @@
 #include "runko/communication_common.h"
 #include "runko/emf/antenna.h"
 #include "runko/emf/edge_bc.h"
-#include "runko/emf/star_bc.h"
+#include "runko/actions/star_bc.h"
 #include "runko/tools/config_parser.h"
 #include "tyvi/mdgrid_buffer.h"
 #include "tyvi/mdspan.h"

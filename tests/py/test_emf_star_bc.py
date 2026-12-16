@@ -6,7 +6,7 @@ import numpy as np
 import runko
 
 # NOTE: emf.star_bc is a skeleton: the target fields e_cor and b_dip are
-# placeholders returning zero (src/runko/emf/star_bc.h). These tests check the
+# placeholders returning zero (src/runko/actions/star_bc.h). These tests check the
 # geometry, blending and wiring. When the physics is implemented, the expected
 # target fields here have to be updated accordingly.
 

@@ -12,13 +12,13 @@ conf values and the order of operations follow the prototype. Where things live:
   push_b, push_e                x.grid_push_half_b(), x.grid_push_e()
   add_current, filter_current   x.grid_add_current(), x.grid_filter_current()
   Star (parameters)             runko.emf.threeD.star_bc(...)
-  Star.update_b_bcs(B, lap)     update_b_bcs(x, lap)   -> src/runko/emf/star_bc.{h,c++}
-  Star.update_e_bcs(E, lap)     update_e_bcs(x, lap)   -> src/runko/emf/star_bc.{h,c++}
+  Star.update_b_bcs(B, lap)     update_b_bcs(x, lap)   -> src/runko/actions/star_bc.{h,c++}
+  Star.update_e_bcs(E, lap)     update_e_bcs(x, lap)   -> src/runko/actions/star_bc.{h,c++}
   Absorber                      TODO: not in runko yet (same pattern as star_bc)
   ffe_current, ffe_limit        TODO: not in runko yet
   FluxShell, plot_slice         TODO: diagnostics, can be done in python via tile.get_EBJ()
 
-SKELETON: the target fields e_cor and b_dip in src/runko/emf/star_bc.h are still
+SKELETON: the target fields e_cor and b_dip in src/runko/actions/star_bc.h are still
 placeholders returning zero. Until they are implemented, use --test-pulse to
 see the BCs act on something: a light pulse is sent towards the star.
 

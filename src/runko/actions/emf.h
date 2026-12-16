@@ -6,7 +6,7 @@
 #include "pybind11/numpy.h"
 #include "runko/emf/antenna.h"
 #include "runko/emf/edge_bc.h"
-#include "runko/emf/star_bc.h"
+#include "runko/actions/star_bc.h"
 #include "runko/emf/yee_lattice.h"
 #include "runko/simulation_context.h"
 #include "runko/tools/algorithm.h"

@@ -19,6 +19,7 @@ set (TOOLS_FILES
      ./runko/actions/sim_env.c++
      ./runko/actions/emf.c++
      ./runko/actions/pic.c++
+     ./runko/actions/star_bc.c++
      )
 
 set (EMF_FILES
@@ -27,7 +28,6 @@ set (EMF_FILES
      ./runko/emf/yee_lattice_fdtd2.c++
      ./runko/emf/yee_lattice_stencil.c++
      ./runko/emf/yee_lattice_current_filter_binomial2.c++
-     ./runko/emf/star_bc.c++
      )
 
 set (PIC_FILES

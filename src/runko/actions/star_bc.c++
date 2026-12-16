@@ -1,7 +1,7 @@
 // Copyright 2026 - 2026, Miro Palmu, Joonas Nättilä and the runko contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "runko/emf/star_bc.h"
+#include "runko/actions/star_bc.h"
 
 #include "runko/emf/common.h"
 #include "runko/emf/yee_lattice.h"
