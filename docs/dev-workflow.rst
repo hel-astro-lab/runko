@@ -18,6 +18,14 @@ For both of the methods runko repository has to be manually obtained:
 
    git clone https://github.com/hel-astro-lab/runko --recurse-submodules
 
+If the repository was cloned without ``--recurse-submodules``
+(CMake then reports that ``external/tyvi`` does not contain a ``CMakeLists.txt``),
+fetch the submodules afterwards with:
+
+.. code:: shell
+
+   git submodule update --init --recursive
+
 Editable install
 ----------------
 
@@ -45,6 +53,14 @@ on a generic Linux box, for example:
 
    pip install --no-build-isolation -v -e <path/to/runko/repo> \
      --config-settings=cmake.args=--preset=unix-hip
+
+With the cpu backend on a generic Linux box (with ``ROCTHRUST_INSTALL_PREFIX``
+exported, see :doc:`installation`):
+
+.. code:: shell
+
+   pip install --no-build-isolation -v -e <path/to/runko/repo> \
+     --config-settings=cmake.args=--preset=unix-cpu
 
 
 ``--no-build-isolation`` means that the build directory is persistent between installs,

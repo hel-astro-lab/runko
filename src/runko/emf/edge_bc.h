@@ -37,6 +37,8 @@ struct edge_bc {
   std::uint8_t E_components = 0b111;
   std::uint8_t B_components = 0b111;
   std::uint8_t J_components = 0b111;
+
+  [[nodiscard]] constexpr bool operator==(const edge_bc&) const = default;
 };
 
 static_assert(std::is_trivially_copyable_v<edge_bc>);

@@ -86,6 +86,15 @@ target_link_libraries(runko_dependencies
     EnTT::EnTT
     MPI::MPI_CXX
 )
+# Runko uses only the MPI C API. Skip the deprecated MPI C++ bindings: with
+# OpenMPI 4 (e.g. Ubuntu 24.04) and GCC 14 their headers trigger
+# -Wcast-function-type, which -Werror turns into an error when the MPI headers
+# come in through a compiler wrapper (mpic++) and are thus not marked SYSTEM.
+target_compile_definitions(runko_dependencies
+    INTERFACE
+    OMPI_SKIP_MPICXX
+    MPICH_SKIP_MPICXX
+)
 target_include_directories(runko_dependencies
     SYSTEM INTERFACE
     $<TARGET_PROPERTY:tyvi,INTERFACE_INCLUDE_DIRECTORIES>

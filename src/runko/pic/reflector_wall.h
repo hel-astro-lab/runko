@@ -22,6 +22,8 @@ struct reflector_wall {
 
   /// Lorentz factor of the wall: gamma = 1/sqrt(1 - beta^2).
   value_type gammawall = 1;
+
+  [[nodiscard]] constexpr bool operator==(const reflector_wall&) const = default;
 };
 
 }  // namespace pic

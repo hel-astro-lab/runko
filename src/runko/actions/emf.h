@@ -9,6 +9,7 @@
 #include "runko/emf/star_bc.h"
 #include "runko/emf/yee_lattice.h"
 #include "runko/simulation_context.h"
+#include "runko/tools/algorithm.h"
 #include "tyvi/actions_ast.h"
 
 #include <functional>
@@ -52,6 +53,10 @@ tyvi::actions::sexpr_sender
 
 struct antennas {
   std::vector<emf::antenna_mode> modes;
+
+  /// It does not matter in which order the modes are.
+  [[nodiscard]] constexpr bool operator==(const antennas& other) const
+  { return toolbox::same_elements(this->modes, other.modes); }
 };
 
 /// Registers a given antenna to as a entt::registry context variable.
@@ -76,6 +81,11 @@ tyvi::actions::sexpr_sender filter_current(runko::simulation_context&);
 
 struct boundary_conditions {
   std::vector<emf::edge_bc> edges;
+
+
+  /// It does not matter in which order the edge bcs are.
+  [[nodiscard]] constexpr bool operator==(const boundary_conditions& other) const
+  { return toolbox::same_elements(this->edges, other.edges); }
 };
 
 /// Registers a given edge_bc to as a entt::registry context variable.

@@ -8,6 +8,8 @@ import tempfile
 
 import runko
 
+zero = lambda x, y, z: (0, 0, 0)
+
 def make_test_grid():
     config = runko.Configuration(None)
     config.tile_partitioning = "catepillar_track"
@@ -656,6 +658,81 @@ def pic_wrap_positions():
     mpi_unittest.assertDeferredResults(asserts)
 
 
+def pic_reflector_wall_sanity_check():
+    """
+    Make sure that the added antennas to independent tiles are copied over to
+    the configured simulation.
+    """
+
+    conf, tile_grid = make_test_grid()
+
+    wall = runko.pic.threeD.reflector_wall(walloc=5.0)
+
+    for idx in tile_grid.local_tile_indices():
+
+        tile = runko.pic.threeD.Tile(idx, conf)
+        tile.set_EBJ(zero, zero, zero)
+        tile.register_reflector_wall(wall)
+
+        if idx == (0, 0, 0):
+            P = runko.pic.threeD.ParticleState
+            tile.inject(0, [P(pos=(5.5, 5.5, 6.5), vel=(-1.0, 0.0, 0.0))])
+
+        tile_grid.add_tile(tile, idx)
+
+    simulation = tile_grid.configure_simulation(conf)
+
+    def lap_func(x):
+        x.prtcl_push()
+        x.prtcl_reflect_particles()
+
+
+    asserts = []
+    def check(f, g):
+        for tile in simulation.local_tiles():
+            if tuple(tile.index) == (0, 0, 0):
+                pos_x, pos_y, pos_z = tile.get_positions(0)
+                vel_x, vel_y, vel_z = tile.get_velocities(0)
+
+                asserts.append(f(pos_x[0], 5))
+                asserts.append(g(vel_x[0], 0))
+
+
+    check(mpi_unittest.assertGreaterThanDeferred, mpi_unittest.assertLessThanDeferred)
+    simulation.for_one_lap(lap_func)
+    check(mpi_unittest.assertGreaterThanDeferred, mpi_unittest.assertGreaterThanDeferred)
+
+    mpi_unittest.assertDeferredResults(asserts)
+
+
+def pic_incompatible_reflectors():
+    """
+    Make sure that trying to use incompatible reflectors throws.
+    """
+
+    conf, tile_grid = make_test_grid()
+
+    n = 0
+    for idx in tile_grid.local_tile_indices():
+
+        tile = runko.pic.threeD.Tile(idx, conf)
+        wall = runko.pic.threeD.reflector_wall(walloc=n)
+        n += 1
+        tile.register_reflector_wall(wall)
+        tile_grid.add_tile(tile, idx)
+
+    ok = False
+
+    try:
+        simulation = tile_grid.configure_simulation(conf)
+    except Exception as e:
+        ok = "reflector" in f"{e}"
+
+    mpi_unittest.assertEqual(ok, True)
+
+
+
+
 if __name__ == "__main__":
     _ = runko.actions.RuntimeInstance()
     pic_noop_communication()
@@ -665,3 +742,5 @@ if __name__ == "__main__":
     pic_conservation_of_ids()
     pic_wrap_positions()
     pic_kinetic_energy_reduction()
+    pic_reflector_wall_sanity_check()
+    pic_incompatible_reflectors()
