@@ -173,10 +173,13 @@ void register_star_bc(simulation_context&, const star_bc&);
 
 /// Applies registered star boundary conditions to local tiles at time lap.
 ///
-/// Supports comm_mode::emf_E (prototype: Star.update_e_bcs) and
-/// comm_mode::emf_B (prototype: Star.update_b_bcs).
+/// Supports comm_mode::emf_E (prototype: Star.update_e_bcs),
+/// comm_mode::emf_B (prototype: Star.update_b_bcs) and
+/// comm_mode::pic_particle (absorb particles inside the star and in the outer
+/// absorber, inject them at the surface; call after the particle push and before
+/// current deposition).
 ///
-/// F = blend * target + (1 - blend) * F for every component at its own staggered
+/// For E and B: F = blend * target + (1 - blend) * F for every component at its own staggered
 /// position (including halo), with blend = shape(r, rad_star, delta_e) for E and
 /// shape(r, rad_star - b_depth, delta_b) for B, cut at r = star_n.
 tyvi::actions::sexpr_sender apply_star_bcs(simulation_context&, comm_mode, double lap);

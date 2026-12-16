@@ -16,6 +16,7 @@ conf values and the order of operations follow the prototype. Where things live:
   Star.update_e_bcs(E, lap)     update_e_bcs(x, lap)   -> src/runko/actions/star_bc.{h,c++}
   Absorber                      TODO: not in runko yet (same pattern as star_bc)
   ffe_current, ffe_limit        TODO: not in runko yet
+  (particles, no prototype)     x.grid_apply_star_bcs(pic_particle, lap): absorb/inject stubs (absorb: inside star + far away)
   FluxShell, plot_slice         TODO: diagnostics, can be done in python via tile.get_EBJ()
 
 SKELETON: the target fields e_cor and b_dip in src/runko/actions/star_bc.h are still
@@ -149,6 +150,13 @@ if __name__ == "__main__":
 
         # --- particle push + current deposit + filter would fill J here ---
         # TODO: force-free current (prototype: ffe_current, filter_current)
+        # In a PIC simulation (pic tiles), the star's particle step goes between
+        # the particle push and the current deposit:
+        #   x.prtcl_push()
+        #   x.grid_apply_star_bcs(runko.tools.comm_mode.pic_particle, float(lap))
+        #   x.comm_external(runko.tools.comm_mode.pic_particle)
+        #   x.comm_local(runko.tools.comm_mode.pic_particle)
+        #   x.prtcl_deposit_current()
 
         # --- second half B push ---
         x.grid_push_half_b()
