@@ -6,7 +6,6 @@
 #include "pybind11/numpy.h"
 #include "runko/emf/antenna.h"
 #include "runko/emf/edge_bc.h"
-#include "runko/actions/star_bc.h"
 #include "runko/emf/yee_lattice.h"
 #include "runko/simulation_context.h"
 #include "runko/tools/algorithm.h"
@@ -101,22 +100,6 @@ tyvi::actions::sexpr_sender
 /// Applies registered edge boundary conditions to local tiles.
 tyvi::actions::sexpr_sender
   apply_edge_bcs(runko::simulation_context&, runko::comm_mode);
-
-struct star_boundary_conditions {
-  std::vector<emf::star_bc> stars;
-};
-
-/// Registers a given star_bc as a entt::registry context variable.
-///
-/// Type of the context variable is emf::star_boundary_conditions.
-void register_star_bc(runko::simulation_context&, const emf::star_bc&);
-
-/// Applies registered star boundary conditions to local tiles at time lap.
-///
-/// Supports comm_mode::emf_E (prototype: Star.update_e_bcs) and
-/// comm_mode::emf_B (prototype: Star.update_b_bcs).
-tyvi::actions::sexpr_sender
-  apply_star_bcs(runko::simulation_context&, runko::comm_mode, double lap);
 
 
 }  // namespace emf

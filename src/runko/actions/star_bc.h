@@ -4,13 +4,15 @@
 #pragma once
 
 #include "runko/communication_common.h"
-#include "runko/coords.h"
+#include "runko/simulation_context.h"
 #include "runko/tools/math.h"
+#include "tyvi/actions_ast.h"
 
 #include <array>
 #include <cstddef>
 #include <numbers>
 #include <type_traits>
+#include <vector>
 
 /// Rotating, magnetized conducting star (e.g. a neutron star).
 ///
@@ -25,9 +27,10 @@
 ///
 /// SKELETON: geometry, blending and rotation of mu are in place.
 /// e_cor and b_dip (the target fields) are placeholders returning zero.
-namespace emf {
-
-class YeeLattice;
+///
+/// Namespaces: the parameters (star_bc) and the actions are in runko;
+/// the physics helpers are in runko::star.
+namespace runko {
 
 /// Parameters of the star; the conf values of the prototype.
 ///
@@ -48,6 +51,8 @@ struct star_bc {
 };
 
 static_assert(std::is_trivially_copyable_v<star_bc>);
+
+namespace star {
 
 using vec3 = std::array<double, 3>;
 
@@ -154,19 +159,26 @@ constexpr double
   return 0.0;
 }
 
-/// Applies the star BC to the fields of one tile at time lap.
-/// (prototype: Star.update_e_bcs for emf_E and Star.update_b_bcs for emf_B)
+}  // namespace star
+
+/// Registered stars; an entt::registry context variable.
+struct star_boundary_conditions {
+  std::vector<star_bc> stars;
+};
+
+/// Registers a given star_bc as a entt::registry context variable.
+///
+/// Type of the context variable is runko::star_boundary_conditions.
+void register_star_bc(simulation_context&, const star_bc&);
+
+/// Applies registered star boundary conditions to local tiles at time lap.
+///
+/// Supports comm_mode::emf_E (prototype: Star.update_e_bcs) and
+/// comm_mode::emf_B (prototype: Star.update_b_bcs).
 ///
 /// F = blend * target + (1 - blend) * F for every component at its own staggered
-/// position, with blend = shape(r, rad_star, delta_e) for E and
+/// position (including halo), with blend = shape(r, rad_star, delta_e) for E and
 /// shape(r, rad_star - b_depth, delta_b) for B, cut at r = star_n.
-/// Includes halo; coords maps the tile's non-halo lattice indices to global coordinates.
-void apply_star_bc(
-  YeeLattice&,
-  const star_bc&,
-  const runko::global_coordinates_closure<3>& coords,
-  runko::comm_mode,
-  double cfl,
-  double lap);
+tyvi::actions::sexpr_sender apply_star_bcs(simulation_context&, comm_mode, double lap);
 
-}  // namespace emf
+}  // namespace runko

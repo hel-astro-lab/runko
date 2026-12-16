@@ -8,6 +8,7 @@
 #include "runko/actions/emf.h"
 #include "runko/actions/env.h"
 #include "runko/actions/pic.h"
+#include "runko/actions/star_bc.h"
 #include "runko/comm/cartesian_grid.h"
 #include "runko/comm/external.h"
 #include "runko/comm/local.h"
@@ -226,8 +227,8 @@ tyvi::actions::sexpr
       ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
         return parse_atom_args<
                  std::reference_wrapper<runko::simulation_context>,
-                 emf::star_bc>(args) |
-               te::then(&emf::register_star_bc) | te::then([] { return ta::null; });
+                 runko::star_bc>(args) |
+               te::then(&runko::register_star_bc) | te::then([] { return ta::null; });
       } }),
     timed_procedure(
       runko::symbol::apply_star_bcs,
@@ -238,7 +239,7 @@ tyvi::actions::sexpr
                  runko::comm_mode,
                  runko::opt_arg<double>>(args) |
                te::let_value([](auto sim, const auto mode, const auto lap) {
-                 return emf::apply_star_bcs(sim, mode, lap.value_or(0.0));
+                 return runko::apply_star_bcs(sim, mode, lap.value_or(0.0));
                });
       } }),
     timed_procedure(

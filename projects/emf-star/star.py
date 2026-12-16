@@ -11,7 +11,7 @@ conf values and the order of operations follow the prototype. Where things live:
   ---------                     -----
   push_b, push_e                x.grid_push_half_b(), x.grid_push_e()
   add_current, filter_current   x.grid_add_current(), x.grid_filter_current()
-  Star (parameters)             runko.emf.threeD.star_bc(...)
+  Star (parameters)             runko.tools.threeD.star_bc(...)
   Star.update_b_bcs(B, lap)     update_b_bcs(x, lap)   -> src/runko/actions/star_bc.{h,c++}
   Star.update_e_bcs(E, lap)     update_e_bcs(x, lap)   -> src/runko/actions/star_bc.{h,c++}
   Absorber                      TODO: not in runko yet (same pattern as star_bc)
@@ -80,7 +80,7 @@ if __name__ == "__main__":
 
     cen = [n // 2 for n in full_grid]           # on a node: no staggered point at r = 0
 
-    star = runko.emf.threeD.star_bc(cen=cen,
+    star = runko.tools.threeD.star_bc(cen=cen,
                                     rad_star=conf.rad_star, b_depth=conf.b_depth,
                                     delta_e=conf.delta_e, delta_b=conf.delta_b,
                                     B0=conf.B0, chi=conf.chi, rad_lc=conf.rad_lc)

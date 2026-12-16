@@ -8,6 +8,7 @@
 #include "runko/actions/emf.h"
 #include "runko/actions/env.h"
 #include "runko/actions/pic.h"
+#include "runko/actions/star_bc.h"
 #include "runko/comm/cartesian_grid.h"
 #include "runko/comm/pic.h"
 #include "runko/communication_common.h"
@@ -69,8 +70,8 @@ ta::sexpr
     return obj.cast<emf::antenna_mode>();
   } else if(py::isinstance<emf::edge_bc>(obj)) {
     return obj.cast<emf::edge_bc>();
-  } else if(py::isinstance<emf::star_bc>(obj)) {
-    return obj.cast<emf::star_bc>();
+  } else if(py::isinstance<runko::star_bc>(obj)) {
+    return obj.cast<runko::star_bc>();
   } else if(py::isinstance<pic::reflector_wall>(obj)) {
     return obj.cast<pic::reflector_wall>();
   } else if(py::isinstance<py::list>(obj)) {

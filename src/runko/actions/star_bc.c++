@@ -3,18 +3,27 @@
 
 #include "runko/actions/star_bc.h"
 
+#include "runko/comm/cartesian_grid.h"
+#include "runko/coords.h"
 #include "runko/emf/common.h"
 #include "runko/emf/yee_lattice.h"
+#include "tyvi/execution.h"
 #include "tyvi/mdgrid.h"
 
 #include <array>
 #include <cstddef>
 #include <format>
 #include <stdexcept>
+#include <tuple>
 
-namespace emf {
+namespace runko {
+
+namespace ta = tyvi::actions;
+namespace te = tyvi::exec;
 
 namespace {
+
+using namespace runko::star;
 
 /// Offsets (in cells) of the staggered Yee lattice positions of the x, y and z
 /// components, relative to the lattice point (i, j, k). (prototype: h in Star)
@@ -37,7 +46,7 @@ void
   blend_fields(
     const auto mds,
     const star_bc& s,
-    const runko::global_coordinates_closure<3>& coords,
+    const global_coordinates_closure<3>& coords,
     const yee_offsets& offsets,
     const double r_thr,
     const double delta,
@@ -70,7 +79,7 @@ void
           const auto blend = shape(r, r_thr, delta);
           const auto F     = static_cast<double>(mds[idx][c]);
           mds[idx][c] =
-            static_cast<YeeLattice::value_type>(blend * target(c, x, y, z) + (1 - blend) * F);
+            static_cast<emf::YeeLattice::value_type>(blend * target(c, x, y, z) + (1 - blend) * F);
         }
       })
     .wait();
@@ -79,9 +88,9 @@ void
 /// prototype: Star.update_e_bcs
 void
   update_e_bcs(
-    YeeLattice& yee,
+    emf::YeeLattice& yee,
     const star_bc& s,
-    const runko::global_coordinates_closure<3>& coords,
+    const global_coordinates_closure<3>& coords,
     const double cfl,
     const double lap)
 {
@@ -105,9 +114,9 @@ void
 /// prototype: Star.update_b_bcs
 void
   update_b_bcs(
-    YeeLattice& yee,
+    emf::YeeLattice& yee,
     const star_bc& s,
-    const runko::global_coordinates_closure<3>& coords,
+    const global_coordinates_closure<3>& coords,
     const double cfl,
     const double lap)
 {
@@ -130,23 +139,47 @@ void
 }  // namespace
 
 void
-  apply_star_bc(
-    YeeLattice& yee,
-    const star_bc& s,
-    const runko::global_coordinates_closure<3>& coords,
-    const runko::comm_mode mode,
-    const double cfl,
-    const double lap)
+  register_star_bc(simulation_context& sim, const star_bc& bc)
 {
-  switch(mode) {
-    case runko::comm_mode::emf_E: update_e_bcs(yee, s, coords, cfl, lap); break;
-    case runko::comm_mode::emf_B: update_b_bcs(yee, s, coords, cfl, lap); break;
-    default:
-      throw std::runtime_error { std::format(
-        "apply_star_bc does not support given communication mode: {} "
-        "(only emf_E and emf_B)",
-        mode) };
-  }
+  std::ignore = sim.set_context_variable(star_boundary_conditions {});
+  auto& bcs   = sim.get_context_variable<star_boundary_conditions>();
+  bcs.stars.push_back(bc);
 }
 
-}  // namespace emf
+ta::sexpr_sender
+  apply_star_bcs(simulation_context& x, const comm_mode y, const double lap)
+{
+  if(not x.has_context_variable<star_boundary_conditions>()) {
+    return te::just(ta::null);
+  }
+  if(y != comm_mode::emf_E and y != comm_mode::emf_B) {
+    throw std::runtime_error { std::format(
+      "apply_star_bcs does not support given communication mode: {} "
+      "(only emf_E and emf_B)",
+      y) };
+  }
+  const auto cfl = x.config.template get_or_throw<double>("cfl");
+  const auto& bcs = x.get_context_variable<star_boundary_conditions>();
+
+  return te::just() | te::then([&x, &bcs, y, cfl, lap] {
+           for(auto&& [_, yee, idx]: x.view_tiles<
+                                     emf::YeeLattice,
+                                     cartesian_index<3>,
+                                     local_tile_tag>()) {
+
+             const auto coords = global_coordinates(x, idx.template as<double>().data);
+
+             for(const auto& s: bcs.stars) {
+               if(y == comm_mode::emf_E) {
+                 update_e_bcs(yee, s, coords, cfl, lap);
+               } else {
+                 update_b_bcs(yee, s, coords, cfl, lap);
+               }
+             }
+           }
+
+           return ta::null;
+         });
+}
+
+}  // namespace runko

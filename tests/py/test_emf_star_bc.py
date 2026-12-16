@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import runko
 
-# NOTE: emf.star_bc is a skeleton: the target fields e_cor and b_dip are
+# NOTE: star_bc is a skeleton: the target fields e_cor and b_dip are
 # placeholders returning zero (src/runko/actions/star_bc.h). These tests check the
 # geometry, blending and wiring. When the physics is implemented, the expected
 # target fields here have to be updated accordingly.
@@ -52,7 +52,7 @@ def make_tile(tile_idx=(0, 0, 0)):
 
 
 def make_star(cen):
-    return runko.emf.threeD.star_bc(cen=cen, rad_star=2.0, b_depth=1.0,
+    return runko.tools.threeD.star_bc(cen=cen, rad_star=2.0, b_depth=1.0,
                                     delta_e=0.5, delta_b=0.5, B0=1.0, chi=30.0, rad_lc=20.0)
 
 
