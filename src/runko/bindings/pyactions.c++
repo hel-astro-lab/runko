@@ -8,6 +8,7 @@
 #include "runko/actions/emf.h"
 #include "runko/actions/env.h"
 #include "runko/actions/pic.h"
+#include "runko/actions/polar_cap_bc.h"
 #include "runko/comm/cartesian_grid.h"
 #include "runko/comm/pic.h"
 #include "runko/communication_common.h"
@@ -71,6 +72,8 @@ ta::sexpr
     return obj.cast<emf::edge_bc>();
   } else if(py::isinstance<pic::reflector_wall>(obj)) {
     return obj.cast<pic::reflector_wall>();
+  } else if(py::isinstance<runko::polar_cap_bc>(obj)) {
+    return obj.cast<runko::polar_cap_bc>();
   } else if(py::isinstance<py::list>(obj)) {
     return obj.cast<py::list>();
   } else if(py::isinstance<py::tuple>(obj)) {

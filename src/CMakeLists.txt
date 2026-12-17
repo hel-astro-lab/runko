@@ -16,6 +16,7 @@ set (TOOLS_FILES
      ./runko/runtime.c++
      ./runko/coords.c++
      ./runko/actions/env.c++
+     ./runko/actions/polar_cap_bc.c++
      ./runko/actions/sim_env.c++
      ./runko/actions/emf.c++
      ./runko/actions/pic.c++

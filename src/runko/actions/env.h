@@ -50,7 +50,9 @@ enum class symbol : std::uint8_t {
   average_E_energy_density,
   average_kinetic_energy,
   set_periodic_cartesian_neighbors,
-  set_cartesian_comm_infos
+  set_cartesian_comm_infos,
+  register_polar_cap_bc,
+  apply_polar_cap_bcs
 };
 
 [[nodiscard]]

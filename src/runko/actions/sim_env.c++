@@ -8,6 +8,7 @@
 #include "runko/actions/emf.h"
 #include "runko/actions/env.h"
 #include "runko/actions/pic.h"
+#include "runko/actions/polar_cap_bc.h"
 #include "runko/comm/cartesian_grid.h"
 #include "runko/comm/external.h"
 #include "runko/comm/local.h"
@@ -354,6 +355,27 @@ tyvi::actions::sexpr
                  args) |
                te::then(&pic::advance_reflector_walls) |
                te::then([] { return ta::null; });
+      } }),
+    timed_procedure(
+      runko::symbol::register_polar_cap_bc,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        return parse_atom_args<
+                 std::reference_wrapper<runko::simulation_context>,
+                 runko::polar_cap_bc>(args) |
+               te::then(&runko::register_polar_cap_bc) |
+               te::then([] { return ta::null; });
+      } }),
+    timed_procedure(
+      runko::symbol::apply_polar_cap_bcs,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        // Optional third argument: time in laps (a float), default 0.
+        return parse_atom_args<
+                 std::reference_wrapper<runko::simulation_context>,
+                 runko::comm_mode,
+                 runko::opt_arg<double>>(args) |
+               te::let_value([](auto sim, const auto mode, const auto lap) {
+                 return runko::apply_polar_cap_bcs(sim, mode, lap.value_or(0.0));
+               });
       } }),
     timed_procedure(
       runko::symbol::emf_snapshot,

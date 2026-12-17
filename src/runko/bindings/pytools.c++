@@ -4,6 +4,7 @@
 #include "runko/bindings/runko_cpp_bindings.h"
 
 #include "pybind11/operators.h"
+#include "runko/actions/polar_cap_bc.h"
 #include "runko/communication_common.h"
 #include "runko/particles_common.h"
 #include "runko/tools/gpu_memory.h"
@@ -18,6 +19,9 @@ void bind_tools(pybind11::module& m)
   m.def("_virtual_tile_sync_handshake_mode", &runko::virtual_tile_sync_handshake_mode);
 
   py::module m_3d = m.def_submodule("threeD", "3D specializations");
+
+  // polar cap boundary conditions (parameters still to be added, see polar_cap_bc.h)
+  py::class_<runko::polar_cap_bc>(m_3d, "polar_cap_bc").def(py::init<>());
 
   // Common communication enums.
   py::enum_<runko::comm_mode>(m, "comm_mode")
