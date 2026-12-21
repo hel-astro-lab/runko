@@ -271,7 +271,7 @@ which is again keyed by type.
 For example,
 ``register_bc`` appends a ``reflector_wall`` to the ``registered_bcs<reflector_wall>`` context variable,
 and ``apply_bcs`` later reads it, skipping the type if nothing has been registered
-(see :doc:`boundary-conditions`).
+(see ``src/runko/bcs/bcs.h``).
 
 
 Type is the name
