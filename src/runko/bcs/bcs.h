@@ -35,6 +35,7 @@
 #include "runko/bcs/antenna.h"
 #include "runko/bcs/edge.h"
 #include "runko/bcs/reflector.h"
+#include "runko/bcs/star.h"
 #include "runko/communication_common.h"
 #include "runko/simulation_context.h"
 #include "runko/tools/algorithm.h"
@@ -47,7 +48,7 @@
 namespace runko {
 
 /// Every boundary condition, in the order in which they are applied.
-using bc_types = std::tuple<antenna_mode, reflector_wall, edge_region>;
+using bc_types = std::tuple<antenna_mode, reflector_wall, edge_region, star>;
 
 /// Registered instances of BC; an entt::registry context variable.
 template<typename BC>

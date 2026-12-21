@@ -41,6 +41,7 @@ set (BC_FILES
      ./runko/bcs/antenna.c++
      ./runko/bcs/edge.c++
      ./runko/bcs/reflector.c++
+     ./runko/bcs/star.c++
      )
 
 set (IO_FILES
