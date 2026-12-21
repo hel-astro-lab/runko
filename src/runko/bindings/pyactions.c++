@@ -141,7 +141,7 @@ void
     using index_type   = runko::cartesian_index<3>;
     const auto idx_ptr = other_sim.tiles.try_get<index_type>(other_id);
     if(not idx_ptr) {
-      std::runtime_error {
+      throw std::runtime_error {
         "add_init_tiles: added tile does not have runko::cartesian_index<3>"
       };
     }
