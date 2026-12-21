@@ -96,23 +96,23 @@ class TimerStatistics:
 
     @property
     def total(self):
-        return np.sum(self.data)
+        return self.data.sum()
 
     @property
     def average(self):
-        return np.mean(self.data)
+        return self.data.mean()
 
     @property
     def minimum(self):
-        return np.min(self.data)
+        return self.data.min()
 
     @property
     def maximum(self):
-        return np.max(self.data)
+        return self.data.max()
 
     @property
     def std_dev(self):
-        return np.std(self.data)
+        return self.data.std()
 
     @property
     def count(self):

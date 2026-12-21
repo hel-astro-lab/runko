@@ -59,6 +59,15 @@ class simulation(unittest.TestCase):
         simulation.for_one_lap(lambda *_: None)
         self.assertEqual(simulation.lap, 1)
 
+    def test_log_timer_statistics(self):
+        conf, tile_grid = create_test_grid()
+        for idx in tile_grid.local_tile_indices():
+            tile_grid.add_tile(runko.emf.threeD.Tile(idx, conf), idx)
+        simulation = tile_grid.configure_simulation(conf)
+
+        simulation.for_one_lap(lambda x: x.grid_push_half_b())
+        simulation.log_timer_statistics()  # sorts by TimerStatistics.total
+
 
 if __name__ == "__main__":
     _ = runko.actions.RuntimeInstance()
