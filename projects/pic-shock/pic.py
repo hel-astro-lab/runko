@@ -138,13 +138,15 @@ if __name__ == "__main__":
 
     if use_reflector:
         walloc = 15.0  # cell location of wall (leave >10 cells for BCs)
-        wall = runko.pic.threeD.reflector_wall(walloc=walloc)
-        conducting_bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=walloc,
-                                                  E_components=0b110, B_components=0, J_components=0b111)
-        upstream_bc = runko.emf.threeD.edge_bc(direction=0, side=1, position=Lx - 5,
-                                                Ex=Ex_up, Ey=Ey_up, Ez=Ez_up,
-                                                Bx=Bx_up, By=By_up, Bz=Bz_up,
-                                                J_components=0b111)
+        wall = runko.bcs.reflector_wall(walloc=walloc)
+        # conductor: tangential E and J (on the wall nodes) vanish. Jx of the wall cell
+        # sits at walloc + 1/2, in the plasma; reflector_wall keeps Jx behind the wall zero.
+        conducting_bc = runko.bcs.edge_region(direction=0, side=0, position=walloc,
+                                              E_components=0b110, B_components=0, J_components=0b110)
+        upstream_bc = runko.bcs.edge_region(direction=0, side=1, position=Lx - 5,
+                                            Ex=Ex_up, Ey=Ey_up, Ez=Ez_up,
+                                            Bx=Bx_up, By=By_up, Bz=Bz_up,
+                                            J_components=0b111)
 
         injloc0 = walloc + 10.0 * c_omp  # initial injection right edge
         n_inj = 50
@@ -182,9 +184,9 @@ if __name__ == "__main__":
             tile = runko.pic.threeD.Tile(idx, conf)
             tile.batch_set_EBJ(Z, Ey, Ez, Bx, By, Bz, Z, Z, Z)
             if use_reflector: # shock: plasma between wall and injector
-                tile.register_reflector_wall(wall)
-                tile.register_edge_bc(conducting_bc)
-                tile.register_edge_bc(upstream_bc)
+                tile.register_bc(wall)
+                tile.register_bc(conducting_bc)
+                tile.register_bc(upstream_bc)
                 for _ in range(ppc):
                     tile.batch_inject_in_x_stripe(0, pgen0, walloc, injloc0)
                     tile.batch_inject_in_x_stripe(1, pgen1, walloc, injloc0)
@@ -212,28 +214,30 @@ if __name__ == "__main__":
 
     def pic_simulation_step(x):
 
-        # --- half B push + B edge BCs ---
+        # --- half B push + B BCs ---
         x.grid_push_half_b()
-        x.grid_apply_edge_bcs(runko.tools.comm_mode.emf_B)
+        x.grid_apply_bcs(runko.tools.comm_mode.emf_B)
         x.comm_external(runko.tools.comm_mode.emf_B)
         x.comm_local(runko.tools.comm_mode.emf_B)
 
-        # --- particle push + reflect + communicate ---
+        # --- particle push + current deposit + reflect (corrects J) ---
         x.prtcl_push()
-        x.prtcl_reflect_particles()
+        x.prtcl_deposit_current()
+        x.grid_apply_bcs(runko.tools.comm_mode.pic_particle)
+
+        # --- particle communicate ---
         x.comm_external(runko.tools.comm_mode.pic_particle)
         x.comm_local(runko.tools.comm_mode.pic_particle)
 
         if simulation.lap % 5 == 0:
             x.prtcl_sort()
 
-        # --- current deposit + communicate ---
-        x.prtcl_deposit_current()
+        # --- current communicate ---
         x.comm_external(runko.tools.comm_mode.emf_J)
         x.comm_local(runko.tools.comm_mode.emf_J_exchange)
         x.comm_external(runko.tools.comm_mode.emf_J)
         x.comm_local(runko.tools.comm_mode.emf_J)
-        x.grid_apply_edge_bcs(runko.tools.comm_mode.emf_J)
+        x.grid_apply_bcs(runko.tools.comm_mode.emf_J)
 
         # --- current filter ---
         for i in range(n_filter_passes):
@@ -241,24 +245,24 @@ if __name__ == "__main__":
                 x.comm_external(runko.tools.comm_mode.emf_J)
                 x.comm_local(runko.tools.comm_mode.emf_J)
             x.grid_filter_current()
-        x.grid_apply_edge_bcs(runko.tools.comm_mode.emf_J)
+        x.grid_apply_bcs(runko.tools.comm_mode.emf_J)
 
-        # --- second half B push + B edge BCs ---
+        # --- second half B push + B BCs ---
         x.grid_push_half_b()
-        x.grid_apply_edge_bcs(runko.tools.comm_mode.emf_B)
+        x.grid_apply_bcs(runko.tools.comm_mode.emf_B)
         x.comm_external(runko.tools.comm_mode.emf_B)
         x.comm_local(runko.tools.comm_mode.emf_B)
 
-        # --- E push + edge BCs + add current ---
+        # --- E push + E BCs + add current ---
         x.grid_push_e()
-        x.grid_apply_edge_bcs(runko.tools.comm_mode.emf_E)
+        x.grid_apply_bcs(runko.tools.comm_mode.emf_E)
         x.grid_add_current()
-        x.grid_apply_edge_bcs(runko.tools.comm_mode.emf_E)
+        x.grid_apply_bcs(runko.tools.comm_mode.emf_E)
         x.comm_external(runko.tools.comm_mode.emf_E)
         x.comm_local(runko.tools.comm_mode.emf_E)
 
-        # --- advance wall position (for moving wall; no-op for stationary) ---
-        x.prtcl_advance_reflector_walls()
+        # --- advance BCs: wall position (for moving wall; no-op for stationary) ---
+        x.grid_advance_bcs()
 
         # --- moving particle injector ---
         if use_reflector:

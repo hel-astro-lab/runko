@@ -21,17 +21,18 @@ nonzero_J = lambda x, y, z: (0.1, 0.2, 0.3)
 zero = lambda x, y, z: (0, 0, 0)
 
 
-class emf_edge_bc(unittest.TestCase):
+class bcs_edge(unittest.TestCase):
 
-    def test_apply_edge_bc_E_only(self):
-        """apply_edge_bc with emf_E sets E only; B and J unchanged."""
+    def test_apply_edge_region_E_only(self):
+        """apply_bcs with emf_E sets E only; B and J unchanged."""
         _, tile = make_tile()
         tile.set_EBJ(nonzero_E, nonzero_B, nonzero_J)
 
         _, (Bx0, By0, Bz0), (Jx0, Jy0, Jz0) = tile.get_EBJ()
 
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         _, (Bx, By, Bz), (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -42,16 +43,17 @@ class emf_edge_bc(unittest.TestCase):
         self.assertTrue(np.allclose(Jy, Jy0))
         self.assertTrue(np.allclose(Jz, Jz0))
 
-    def test_apply_edge_bc_B_only(self):
-        """apply_edge_bc with emf_B sets B only; E and J unchanged."""
+    def test_apply_edge_region_B_only(self):
+        """apply_bcs with emf_B sets B only; E and J unchanged."""
         _, tile = make_tile()
         tile.set_EBJ(nonzero_E, nonzero_B, nonzero_J)
 
         (Ex0, Ey0, Ez0), _, (Jx0, Jy0, Jz0) = tile.get_EBJ()
 
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                       Bx=10.0, By=20.0, Bz=30.0)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_B)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   Bx=10.0, By=20.0, Bz=30.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_B)
 
         (Ex, Ey, Ez), _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -62,16 +64,17 @@ class emf_edge_bc(unittest.TestCase):
         self.assertTrue(np.allclose(Jy, Jy0))
         self.assertTrue(np.allclose(Jz, Jz0))
 
-    def test_apply_edge_bc_J_only(self):
-        """apply_edge_bc with emf_J sets J only; E and B unchanged."""
+    def test_apply_edge_region_J_only(self):
+        """apply_bcs with emf_J sets J only; E and B unchanged."""
         _, tile = make_tile()
         tile.set_EBJ(nonzero_E, nonzero_B, nonzero_J)
 
         (Ex0, Ey0, Ez0), (Bx0, By0, Bz0), _ = tile.get_EBJ()
 
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                       Jx=0.5, Jy=0.6, Jz=0.7)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_J)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   Jx=0.5, Jy=0.6, Jz=0.7)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_J)
 
         (Ex, Ey, Ez), (Bx, By, Bz), _ = tile.get_EBJ()
 
@@ -87,9 +90,10 @@ class emf_edge_bc(unittest.TestCase):
         _, tile = make_tile()
         tile.set_EBJ(nonzero_E, zero, zero)
 
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                       Ex=99.0, Ey=99.0, Ez=99.0)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   Ex=99.0, Ey=99.0, Ez=99.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -116,9 +120,10 @@ class emf_edge_bc(unittest.TestCase):
         # position=7.0, side=1 (right): width = 10 - floor(7.0 - 0) = 3
         # edge region: [halo + 10 - 3, halo + 10 + halo) = [10, 16) in lattice
         # non-halo: numpy x-indices 7..9 are set
-        bc = runko.emf.threeD.edge_bc(direction=0, side=1, position=7.0,
-                                       Ex=88.0, Ey=88.0, Ez=88.0)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=0, side=1, position=7.0,
+                                   Ex=88.0, Ey=88.0, Ez=88.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -139,9 +144,10 @@ class emf_edge_bc(unittest.TestCase):
 
         # NyMesh=11, tile maxs[1]=11
         # direction=1, side=0, position=4.0: width = floor(4-0)+1 = 5
-        bc = runko.emf.threeD.edge_bc(direction=1, side=0, position=4.0,
-                                       Ex=77.0, Ey=77.0, Ez=77.0)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=1, side=0, position=4.0,
+                                   Ex=77.0, Ey=77.0, Ez=77.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -156,9 +162,10 @@ class emf_edge_bc(unittest.TestCase):
 
         # NzMesh=13, tile maxs[2]=13
         # direction=2, side=1, position=10.0: width = 13 - floor(10-0) = 3
-        bc = runko.emf.threeD.edge_bc(direction=2, side=1, position=10.0,
-                                       Ex=66.0, Ey=66.0, Ez=66.0)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=2, side=1, position=10.0,
+                                   Ex=66.0, Ey=66.0, Ez=66.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -173,9 +180,10 @@ class emf_edge_bc(unittest.TestCase):
 
         (Ex0, _, _), _, _ = tile.get_EBJ()
 
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                       E_components=0b110)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   E_components=0b110)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -198,9 +206,10 @@ class emf_edge_bc(unittest.TestCase):
         _, tile = make_tile()
         tile.set_EBJ(nonzero_E, zero, zero)
 
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=15.0,
-                                       Ex=55.0, Ey=55.0, Ez=55.0)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=15.0,
+                                   Ex=55.0, Ey=55.0, Ez=55.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -217,9 +226,10 @@ class emf_edge_bc(unittest.TestCase):
 
         (Ex0, Ey0, Ez0), _, _ = tile.get_EBJ()
 
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                       Ex=55.0, Ey=55.0, Ez=55.0)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   Ex=55.0, Ey=55.0, Ez=55.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -228,14 +238,14 @@ class emf_edge_bc(unittest.TestCase):
         self.assertTrue(np.allclose(Ez, Ez0))
 
     def test_registered_bcs_apply(self):
-        """apply_edge_bcs applies all registered BCs."""
+        """apply_bcs applies all registered BCs."""
         _, tile = make_tile()
         tile.set_EBJ(nonzero_E, zero, zero)
 
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                       Ex=42.0, Ey=42.0, Ez=42.0)
-        tile.register_edge_bc(bc)
-        tile.apply_edge_bcs(runko.tools.comm_mode.emf_E)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   Ex=42.0, Ey=42.0, Ez=42.0)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -243,13 +253,13 @@ class emf_edge_bc(unittest.TestCase):
         self.assertTrue(np.all(Ex[:iw, :, :] == 42.0))
 
     def test_no_registered_bcs_is_noop(self):
-        """apply_edge_bcs with no registered BCs is a no-op."""
+        """apply_bcs with no registered BCs is a no-op."""
         _, tile = make_tile()
         tile.set_EBJ(nonzero_E, zero, zero)
 
         (Ex0, Ey0, Ez0), _, _ = tile.get_EBJ()
 
-        tile.apply_edge_bcs(runko.tools.comm_mode.emf_E)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -263,14 +273,15 @@ class emf_edge_bc(unittest.TestCase):
         tile.set_EBJ(nonzero_E, zero, zero)
 
         # First BC: set left 6 cells to 11.0
-        bc1 = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                        Ex=11.0, Ey=11.0, Ez=11.0)
+        bc1 = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                    Ex=11.0, Ey=11.0, Ez=11.0)
         # Second BC: set left 4 cells to 22.0 (overwrites part of bc1)
-        bc2 = runko.emf.threeD.edge_bc(direction=0, side=0, position=3.0,
-                                        Ex=22.0, Ey=22.0, Ez=22.0)
+        bc2 = runko.bcs.edge_region(direction=0, side=0, position=3.0,
+                                    Ex=22.0, Ey=22.0, Ez=22.0)
 
-        tile.apply_edge_bc(bc1, runko.tools.comm_mode.emf_E)
-        tile.apply_edge_bc(bc2, runko.tools.comm_mode.emf_E)
+        tile.register_bc(bc1)
+        tile.register_bc(bc2)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 
@@ -286,13 +297,14 @@ class emf_edge_bc(unittest.TestCase):
         _, tile = make_tile()
         tile.set_EBJ(nonzero_E, zero, zero)
 
-        bc_x = runko.emf.threeD.edge_bc(direction=0, side=0, position=3.0,
-                                         Ex=11.0, Ey=11.0, Ez=11.0)
-        bc_y = runko.emf.threeD.edge_bc(direction=1, side=0, position=3.0,
-                                         Ex=22.0, Ey=22.0, Ez=22.0)
+        bc_x = runko.bcs.edge_region(direction=0, side=0, position=3.0,
+                                      Ex=11.0, Ey=11.0, Ez=11.0)
+        bc_y = runko.bcs.edge_region(direction=1, side=0, position=3.0,
+                                      Ex=22.0, Ey=22.0, Ez=22.0)
 
-        tile.apply_edge_bc(bc_x, runko.tools.comm_mode.emf_E)
-        tile.apply_edge_bc(bc_y, runko.tools.comm_mode.emf_E)
+        tile.register_bc(bc_x)
+        tile.register_bc(bc_y)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, _, _), _, _ = tile.get_EBJ()
 
@@ -317,10 +329,11 @@ class emf_edge_bc(unittest.TestCase):
 
         (Ex0, _, _), _, _ = tile.get_EBJ()
 
-        # Replicate: zero Ey, Ez behind wall at x=5.0 using edge_bc
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                       E_components=0b110)
-        tile.apply_edge_bc(bc, runko.tools.comm_mode.emf_E)
+        # Replicate: zero Ey, Ez behind wall at x=5.0 using edge_region
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   E_components=0b110)
+        tile.register_bc(bc)
+        tile.apply_bcs(runko.tools.comm_mode.emf_E)
 
         (Ex, Ey, Ez), _, _ = tile.get_EBJ()
 

@@ -33,7 +33,14 @@ set (PIC_FILES
      ./runko/bindings/pypic.c++
      ./runko/pic/particle.c++
      ./runko/pic/particle_current_zigzag_1st.c++
-     ./runko/pic/reflector_wall.c++
+     )
+
+# Boundary conditions, see runko/bcs/bcs.h
+set (BC_FILES
+     ./runko/bcs/bcs.c++
+     ./runko/bcs/antenna.c++
+     ./runko/bcs/edge.c++
+     ./runko/bcs/reflector.c++
      )
 
 set (IO_FILES
@@ -47,6 +54,7 @@ set (RUNKO_CPP_BINDINGS_FILES
      ${TOOLS_FILES}
      ${EMF_FILES}
      ${PIC_FILES}
+     ${BC_FILES}
      ${IO_FILES}
     )
 

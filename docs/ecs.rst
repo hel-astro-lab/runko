@@ -263,14 +263,15 @@ Context variables
 
 Some data belongs to the simulation, not to any tile:
 the chosen field propagator, the stencil coefficients,
-registered antennas, edge boundary conditions and reflector walls.
+and the registered boundary conditions.
 EnTT stores such singletons as *context variables* in ``tiles.ctx()``,
 which is again keyed by type.
 ``simulation_context`` implements a few wrappers for the context variables.
 
 For example,
-``register_reflector_wall`` appends to a ``pic::reflectors`` context variable,
-and ``reflect_particles`` later reads it, returning early if nothing has been registered.
+``register_bc`` appends a ``reflector_wall`` to the ``registered_bcs<reflector_wall>`` context variable,
+and ``apply_bcs`` later reads it, skipping the type if nothing has been registered
+(see ``src/runko/bcs/bcs.h``).
 
 
 Type is the name

@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "runko/communication_common.h"
 #include "runko/emf/common.h"
 #include "runko/emf/yee_lattice.h"
 #include "tyvi/actions.h"

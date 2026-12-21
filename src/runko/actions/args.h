@@ -38,6 +38,8 @@ static_assert(is_opt_arg<opt_arg<int>>);
 
 /// Parses arguments T... from given sexpr and returns a sender representing them.
 ///
+/// T = tyvi::actions::atom passes the atom through as is (an argument of any type).
+///
 /// Throws if a argument is missing or there is more arguments than sizeof...(T).
 template<typename... T>
 auto
@@ -74,6 +76,8 @@ auto
         } else {
           return std::optional<typename U::type> {};
         }
+      } else if constexpr(std::same_as<U, tyvi::actions::atom>) {
+        return atoms[n];
       } else {
         if(auto x = tyvi::actions::atom_cast<U>(atoms[n])) {
           return std::move(x).value();

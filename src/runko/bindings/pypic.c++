@@ -6,7 +6,6 @@
 #include "pybind11/pybind11.h"
 #include "pybind11/stl.h"
 #include "runko/particles_common.h"
-#include "runko/pic/reflector_wall.h"
 #include "runko/tools/config_parser.h"
 
 #include <memory>
@@ -63,21 +62,6 @@ void
       py::arg("vel"))
     .def_readwrite("pos", &PSB::pos)
     .def_readwrite("vel", &PSB::vel);
-
-  // reflector wall data structure
-  using RW = pic::reflector_wall;
-  py::class_<RW>(m_3d, "reflector_wall")
-    .def(
-      py::init(
-        [](RW::value_type walloc, RW::value_type betawall, RW::value_type gammawall) {
-          return RW { walloc, betawall, gammawall };
-        }),
-      py::arg("walloc"),
-      py::arg("betawall")  = RW::value_type { 0 },
-      py::arg("gammawall") = RW::value_type { 1 })
-    .def_readwrite("walloc", &RW::walloc)
-    .def_readwrite("betawall", &RW::betawall)
-    .def_readwrite("gammawall", &RW::gammawall);
 }
 
 }  // namespace pic

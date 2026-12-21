@@ -660,19 +660,19 @@ def pic_wrap_positions():
 
 def pic_reflector_wall_sanity_check():
     """
-    Make sure that the added antennas to independent tiles are copied over to
+    Make sure that the added reflector walls to independent tiles are copied over to
     the configured simulation.
     """
 
     conf, tile_grid = make_test_grid()
 
-    wall = runko.pic.threeD.reflector_wall(walloc=5.0)
+    wall = runko.bcs.reflector_wall(walloc=5.0)
 
     for idx in tile_grid.local_tile_indices():
 
         tile = runko.pic.threeD.Tile(idx, conf)
         tile.set_EBJ(zero, zero, zero)
-        tile.register_reflector_wall(wall)
+        tile.register_bc(wall)
 
         if idx == (0, 0, 0):
             P = runko.pic.threeD.ParticleState
@@ -684,7 +684,8 @@ def pic_reflector_wall_sanity_check():
 
     def lap_func(x):
         x.prtcl_push()
-        x.prtcl_reflect_particles()
+        x.prtcl_deposit_current()
+        x.grid_apply_bcs(runko.tools.comm_mode.pic_particle)
 
 
     asserts = []
@@ -716,9 +717,9 @@ def pic_incompatible_reflectors():
     for idx in tile_grid.local_tile_indices():
 
         tile = runko.pic.threeD.Tile(idx, conf)
-        wall = runko.pic.threeD.reflector_wall(walloc=n)
+        wall = runko.bcs.reflector_wall(walloc=n)
         n += 1
-        tile.register_reflector_wall(wall)
+        tile.register_bc(wall)
         tile_grid.add_tile(tile, idx)
 
     ok = False

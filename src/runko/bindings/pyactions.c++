@@ -8,13 +8,12 @@
 #include "runko/actions/emf.h"
 #include "runko/actions/env.h"
 #include "runko/actions/pic.h"
+#include "runko/bcs/bcs.h"
 #include "runko/comm/cartesian_grid.h"
 #include "runko/comm/pic.h"
 #include "runko/communication_common.h"
 #include "runko/coords.h"
-#include "runko/emf/antenna.h"
 #include "runko/emf/yee_lattice.h"
-#include "runko/pic/reflector_wall.h"
 #include "runko/runtime.h"
 #include "runko/simulation_context.h"
 #include "runko/tools/magic_enum/magic_enum_utility.hpp"
@@ -27,6 +26,7 @@
 #include <cstddef>
 #include <exception>
 #include <limits>
+#include <optional>
 #include <mpi.h>
 #include <pika/execution.hpp>
 #include <pika/init.hpp>
@@ -48,6 +48,17 @@ namespace te = tyvi::exec;
 namespace rn = std::ranges;
 namespace rv = std::views;
 
+/// Atom holding obj if it is a boundary condition (any of runko::bc_types).
+std::optional<ta::atom>
+  parse_bc(const py::handle &obj)
+{
+  auto bc = std::optional<ta::atom> {};
+  runko::for_each_bc_type([&]<typename BC>() {
+    if(not bc and py::isinstance<BC>(obj)) { bc.emplace(obj.cast<BC>()); }
+  });
+  return bc;
+}
+
 ta::sexpr
   parse_element(const py::handle &obj)
 {
@@ -65,12 +76,8 @@ ta::sexpr
     return obj.cast<runko::comm_mode>();
   } else if(py::isinstance<py::function>(obj)) {
     return obj.cast<py::function>();
-  } else if(py::isinstance<emf::antenna_mode>(obj)) {
-    return obj.cast<emf::antenna_mode>();
-  } else if(py::isinstance<emf::edge_bc>(obj)) {
-    return obj.cast<emf::edge_bc>();
-  } else if(py::isinstance<pic::reflector_wall>(obj)) {
-    return obj.cast<pic::reflector_wall>();
+  } else if(auto bc = parse_bc(obj)) {
+    return std::move(bc).value();
   } else if(py::isinstance<py::list>(obj)) {
     return obj.cast<py::list>();
   } else if(py::isinstance<py::tuple>(obj)) {
@@ -170,10 +177,10 @@ void
       }
     };
 
-    gather_shared_data.template operator()<emf::antennas>("antennas");
-    gather_shared_data.template operator()<pic::reflectors>("reflectors");
-    gather_shared_data.template operator()<emf::boundary_conditions>(
-      "emf::boundary_conditions");
+    runko::for_each_bc_type([&]<typename BC>() {
+      gather_shared_data.template operator()<runko::registered_bcs<BC>>(
+        entt::type_name<BC>::value());
+    });
 
     if(const auto p = other_sim.tiles.try_get<pic::particle_containers>(other_id)) {
       sim.tiles.emplace<pic::particle_containers>(id, std::move(*p));

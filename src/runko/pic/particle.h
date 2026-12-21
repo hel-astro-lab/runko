@@ -7,7 +7,6 @@
 #include "runko/emf/yee_lattice.h"
 #include "runko/mdgrid_common.h"
 #include "runko/particles_common.h"
-#include "runko/pic/reflector_wall.h"
 #include "thrust/copy.h"
 #include "thrust/count.h"
 #include "thrust/device_vector.h"
@@ -157,6 +156,10 @@ public:
   std::array<std::vector<value_type>, 3> get_velocities();
   std::vector<runko::prtc_id_type> get_ids();
 
+  /// Device mdspans to positions, velocities and ids.
+  ///
+  /// The non-const ones are writable, e.g. for particle boundary conditions.
+  /// A particle is removed by setting its id to runko::dead_prtc_id.
   [[nodiscard]]
   auto pos_mds() const
   {
@@ -171,6 +174,24 @@ public:
 
   [[nodiscard]]
   auto ids_mds() const
+  {
+    return ids_.mds();
+  }
+
+  [[nodiscard]]
+  auto pos_mds()
+  {
+    return pos_.mds();
+  }
+
+  [[nodiscard]]
+  auto vel_mds()
+  {
+    return vel_.mds();
+  }
+
+  [[nodiscard]]
+  auto ids_mds()
   {
     return ids_.mds();
   }
@@ -244,19 +265,6 @@ public:
     runko::VecGrid<emf::YeeLattice::value_type>& Jout,
     const std::array<value_type, 3> lattice_origo_coordinates,
     const double cfl) const;
-
-
-  /// Reflect particles crossing a wall and deposit correction currents.
-  ///
-  /// Particles with global x-position behind walloc are reflected.
-  /// Correction currents (both +q and -q zigzag deposits) are atomically
-  /// added to correction_J so that the net current behind the wall is zero
-  /// after the normal deposit_current() call.
-  void reflect_at_wall(
-    const reflector_wall& wall,
-    runko::VecGrid<emf::YeeLattice::value_type>& correction_J,
-    const std::array<value_type, 3> lattice_origo_coordinates,
-    double cfl);
 
   /// Returns total kinetic energy of particless.
   ///

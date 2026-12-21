@@ -5,6 +5,7 @@
 #include <pybind11/stl.h>
 #include <tuple>
 
+#include "runko/bcs/bcs.h"
 #include "runko/communication_common.h"
 #include "runko/bindings/runko_cpp_bindings.h"
 
@@ -25,6 +26,10 @@ PYBIND11_MODULE(runko_cpp_bindings, m_base) {
   /// pic
   py::module m_pic = m_base.def_submodule("pic", "pic module");
   pic::bind_pic(m_pic);
+
+  /// boundary conditions, see runko/bcs/bcs.h
+  py::module m_bcs = m_base.def_submodule("bcs", "boundary conditions");
+  runko::for_each_bc_type([&]<typename BC>() { BC::bind(m_bcs); });
 
   py::module m_actions = m_base.def_submodule("actions", "actions");
   actions::bind_actions(m_actions);
