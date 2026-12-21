@@ -151,9 +151,9 @@ converts Python objects into s-expressions:
 * ``int`` becomes an atom holding ``long``,
   ``float`` an atom holding ``double``, and ``str`` an atom holding ``std::string``,
 * members of the bound enums (``actions.symbol``, ``actions.intrinsic``,
-  ``comm_mode``, ``antenna_mode``, ``edge_bc``) become atoms holding that enum value,
+  ``comm_mode``) become atoms holding that enum value,
 * Python callables and ``list`` objects become atoms that hold the Python object itself,
-  and a few bound C++ classes (for example ``reflector_wall``) are stored by value,
+* boundary conditions (the classes in ``runko.bcs``) become atoms holding the C++ struct by value,
 * anything else raises ``"Trying to parse unsupported type."``.
 
 So ``(actions.push_e, actions.current_context)`` in Python is the two-element list

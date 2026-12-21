@@ -7,7 +7,7 @@ import numpy as np
 
 import runko
 
-class emf_antenna(unittest.TestCase):
+class bcs_antenna(unittest.TestCase):
 
     def setUp(self):
         self.config = runko.Configuration(None)
@@ -45,10 +45,10 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         K = 0.06
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), k=(K, 0, 0))
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), k=(K, 0, 0))
 
-        tile.register_antenna(antenna)
-        tile.deposit_antenna_current()
+        tile.register_bc(antenna)
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -75,10 +75,10 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         K = 0.05
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), k=(0, K, 0))
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), k=(0, K, 0))
 
-        tile.register_antenna(antenna)
-        tile.deposit_antenna_current()
+        tile.register_bc(antenna)
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -105,10 +105,10 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         K = 0.07
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), k=(0, 0, K))
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), k=(0, 0, K))
 
-        tile.register_antenna(antenna)
-        tile.deposit_antenna_current()
+        tile.register_bc(antenna)
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -135,10 +135,10 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         kx, ky, kz = 0.13, 0.1, 0.08
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 0, 0), k=(kx, ky, kz))
+        antenna = runko.bcs.antenna_mode(A=(1, 0, 0), k=(kx, ky, kz))
 
-        tile.register_antenna(antenna)
-        tile.deposit_antenna_current()
+        tile.register_bc(antenna)
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -169,10 +169,10 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         N = 2
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), n=(N, 0, 0))
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), n=(N, 0, 0))
 
-        tile.register_antenna(antenna)
-        tile.deposit_antenna_current()
+        tile.register_bc(antenna)
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -201,10 +201,10 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         N = 3
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), n=(0, N, 0))
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), n=(0, N, 0))
 
-        tile.register_antenna(antenna)
-        tile.deposit_antenna_current()
+        tile.register_bc(antenna)
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -233,10 +233,10 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         N = 1
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), n=(0, 0, N))
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), n=(0, 0, N))
 
-        tile.register_antenna(antenna)
-        tile.deposit_antenna_current()
+        tile.register_bc(antenna)
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -265,10 +265,10 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         Nx, Ny, Nz = 1, 3, 2
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 0, 0), n=(Nx, Ny, Nz))
+        antenna = runko.bcs.antenna_mode(A=(1, 0, 0), n=(Nx, Ny, Nz))
 
-        tile.register_antenna(antenna)
-        tile.deposit_antenna_current()
+        tile.register_bc(antenna)
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -304,20 +304,20 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         Nx, Ny, Nz = 1, 3, 2
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 0, 0), n=(Nx, Ny, Nz))
-        tile.register_antenna(antenna)
+        antenna = runko.bcs.antenna_mode(A=(1, 0, 0), n=(Nx, Ny, Nz))
+        tile.register_bc(antenna)
 
-        antenna = runko.emf.threeD.antenna_mode(A=(0.5, 0, 0), n=(Nx, Ny, Nz))
-        tile.register_antenna(antenna)
+        antenna = runko.bcs.antenna_mode(A=(0.5, 0, 0), n=(Nx, Ny, Nz))
+        tile.register_bc(antenna)
 
         kx = 2 * np.pi * Nx / (self.config.n_tiles[0] * self.config.n_cells_per_tile[0])
         ky = 2 * np.pi * Ny / (self.config.n_tiles[1] * self.config.n_cells_per_tile[1])
         kz = 2 * np.pi * Nz / (self.config.n_tiles[2] * self.config.n_cells_per_tile[2])
 
-        antenna = runko.emf.threeD.antenna_mode(A=(2, 0, 0), k=(kx, ky, kz))
-        tile.register_antenna(antenna)
+        antenna = runko.bcs.antenna_mode(A=(2, 0, 0), k=(kx, ky, kz))
+        tile.register_bc(antenna)
 
-        tile.deposit_antenna_current()
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -347,12 +347,12 @@ class emf_antenna(unittest.TestCase):
 
         Nx, Ny, Nz = 1, 3, 2
         A = np.array((4.2, 2.2, -2.4))
-        antenna = runko.emf.threeD.antenna_mode(A=A, n=(Nx, Ny, Nz))
-        tile.register_antenna(antenna)
-        antenna = runko.emf.threeD.antenna_mode(A=-A, n=(Nx, Ny, Nz))
-        tile.register_antenna(antenna)
+        antenna = runko.bcs.antenna_mode(A=A, n=(Nx, Ny, Nz))
+        tile.register_bc(antenna)
+        antenna = runko.bcs.antenna_mode(A=-A, n=(Nx, Ny, Nz))
+        tile.register_bc(antenna)
 
-        tile.deposit_antenna_current()
+        tile.add_bcs_j()
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -364,19 +364,19 @@ class emf_antenna(unittest.TestCase):
     def test_antenna_mode_error_checking(self):
 
         with self.assertRaises(Exception):
-            runko.emf.threeD.antenna_mode(k=(1, 2, 2))
+            runko.bcs.antenna_mode(k=(1, 2, 2))
 
 
         with self.assertRaises(Exception):
-            runko.emf.threeD.antenna_mode(n=(1, 2, 2))
+            runko.bcs.antenna_mode(n=(1, 2, 2))
 
 
         with self.assertRaises(Exception):
-            runko.emf.threeD.antenna_mode(A=(1, 1, 1))
+            runko.bcs.antenna_mode(A=(1, 1, 1))
 
 
         with self.assertRaises(Exception):
-            runko.emf.threeD.antenna_mode(A=(1, 1, 1), n=(1, 2, 2), k=(1, 1, 1))
+            runko.bcs.antenna_mode(A=(1, 1, 1), n=(1, 2, 2), k=(1, 1, 1))
 
 
 if __name__ == "__main__":

@@ -4,7 +4,6 @@
 import itertools
 import runko_cpp_bindings.actions as actions
 from .runko_logging import runko_logger, on_main_rank
-from runko_cpp_bindings.emf.threeD import antenna_mode
 from runko_cpp_bindings.pic.threeD import ParticleState, ParticleStateBatch
 from .configuration import Configuration
 
@@ -66,14 +65,6 @@ class ProxyTile:
         return self.sim_context.maxs(self.tile_id)
 
 
-    def register_antenna(self, mode: antenna_mode):
-        return self.sim_context.eval((actions.register_antenna, actions.current_context, mode))
-
-
-    def deposit_antenna_current(self):
-        return self.sim_context.eval((actions.deposit_antenna_current, actions.current_context))
-
-
     def push_e(self):
         return self.sim_context.eval((actions.push_e, actions.current_context))
 
@@ -86,16 +77,24 @@ class ProxyTile:
         return self.sim_context.eval((actions.filter_current, actions.current_context))
 
 
-    def register_edge_bc(self, edge_bc):
-        return self.sim_context.eval((actions.register_edge_bc, actions.current_context, edge_bc))
+    def register_bc(self, bc):
+        """Register a boundary condition from runko.bcs (shared by all tiles)."""
+        return self.sim_context.eval((actions.register_bc, actions.current_context, bc))
 
 
-    def apply_edge_bc(self, edge_bc, mode):
-        return self.sim_context.eval((actions.apply_edge_bc, actions.current_context, edge_bc, mode))
+    def apply_bcs(self, mode):
+        """Apply registered boundary conditions to E, B, J or particles (comm_mode)."""
+        return self.sim_context.eval((actions.apply_bcs, actions.current_context, mode))
 
 
-    def apply_edge_bcs(self, mode):
-        return self.sim_context.eval((actions.apply_edge_bcs, actions.current_context, mode))
+    def add_bcs_j(self):
+        """Add the current of registered boundary condition sources to J (once per lap)."""
+        return self.sim_context.eval((actions.add_bcs_j, actions.current_context))
+
+
+    def advance_bcs(self):
+        """Move registered boundary conditions to the next lap."""
+        return self.sim_context.eval((actions.advance_bcs, actions.current_context))
 
 
     def get_positions(self, ptype: int):
@@ -151,18 +150,6 @@ class ProxyTile:
 
     def sort_particles(self):
         self.sim_context.eval((actions.sort_particles, actions.current_context))
-
-
-    def register_reflector_wall(self, wall):
-        self.sim_context.eval((actions.register_reflector_wall, actions.current_context, wall))
-
-
-    def reflect_particles(self):
-        self.sim_context.eval((actions.reflect_particles, actions.current_context))
-
-
-    def advance_reflector_walls(self):
-        self.sim_context.eval((actions.advance_reflector_walls, actions.current_context))
 
 
     def pack_outgoing_particles(self):

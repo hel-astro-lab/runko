@@ -7,7 +7,7 @@ import numpy as np
 
 import runko
 
-class emf_antenna(unittest.TestCase):
+class bcs_antenna_time_evolution(unittest.TestCase):
 
     def setUp(self):
         self.config = runko.Configuration(None)
@@ -45,13 +45,14 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         K = 0.06
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), k=(K, 0, 0), lap_coeffs=[1, 1, 1])
-        tile.register_antenna(antenna)
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), k=(K, 0, 0), lap_coeffs=[1, 1, 1])
+        tile.register_bc(antenna)
         z = lambda x, y, z: np.zeros_like(x)
 
         for _ in range(3):
             tile.batch_set_EBJ(z, z, z, z, z, z, z, z, z)
-            tile.deposit_antenna_current()
+            tile.add_bcs_j()
+            tile.advance_bcs()
 
             _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -79,15 +80,16 @@ class emf_antenna(unittest.TestCase):
         tile = self.make_test_tile()
 
         K = 0.06
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), k=(K, 0, 0), lap_coeffs=[1, -2, 3])
-        tile.register_antenna(antenna)
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), k=(K, 0, 0), lap_coeffs=[1, -2, 3])
+        tile.register_bc(antenna)
         z = lambda x, y, z: np.zeros_like(x)
 
         sign = [1, -2, 3]
 
         for M in range(3):
             tile.batch_set_EBJ(z, z, z, z, z, z, z, z, z)
-            tile.deposit_antenna_current()
+            tile.add_bcs_j()
+            tile.advance_bcs()
 
             _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -118,13 +120,14 @@ class emf_antenna(unittest.TestCase):
         p = 1.12
         q = p * complex(np.cos(phi), np.sin(phi))
 
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), n=(0, N, 0), lap_coeffs=[q, q**2, q**3])
-        tile.register_antenna(antenna)
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), n=(0, N, 0), lap_coeffs=[q, q**2, q**3])
+        tile.register_bc(antenna)
         z = lambda x, y, z: np.zeros_like(x)
 
         for M in range(1, 4):
             tile.batch_set_EBJ(z, z, z, z, z, z, z, z, z)
-            tile.deposit_antenna_current()
+            tile.add_bcs_j()
+            tile.advance_bcs()
 
             _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -148,12 +151,13 @@ class emf_antenna(unittest.TestCase):
 
         tile = self.make_test_tile()
 
-        antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), n=(0, 1, 0), lap_coeffs=[1, 1, 1])
-        tile.register_antenna(antenna)
+        antenna = runko.bcs.antenna_mode(A=(1, 2, 3), n=(0, 1, 0), lap_coeffs=[1, 1, 1])
+        tile.register_bc(antenna)
 
         with self.assertRaises(Exception):
             for _ in range(4):
-                tile.deposit_antenna_current()
+                tile.add_bcs_j()
+                tile.advance_bcs()
 
 
 if __name__ == "__main__":

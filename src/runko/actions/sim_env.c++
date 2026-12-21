@@ -8,13 +8,13 @@
 #include "runko/actions/emf.h"
 #include "runko/actions/env.h"
 #include "runko/actions/pic.h"
+#include "runko/bcs/bcs.h"
 #include "runko/comm/cartesian_grid.h"
 #include "runko/comm/external.h"
 #include "runko/comm/local.h"
 #include "runko/communication_common.h"
 #include "runko/io/average_energy.h"
 #include "runko/io/snapshot.h"
-#include "runko/pic/reflector_wall.h"
 #include "runko/tools/magic_enum/magic_enum.hpp"
 #include "tyvi/actions_ast.h"
 #include "tyvi/actions_list.h"
@@ -161,21 +161,6 @@ tyvi::actions::sexpr
                te::let_value(&emf::add_current);
       } }),
     timed_procedure(
-      runko::symbol::register_antenna,
-      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
-        return parse_atom_args<
-                 std::reference_wrapper<runko::simulation_context>,
-                 emf::antenna_mode>(args) |
-               te::then(&emf::register_antenna) | te::then([] { return ta::null; });
-      } }),
-    timed_procedure(
-      runko::symbol::deposit_antenna_current,
-      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
-        return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
-                 args) |
-               te::let_value(&emf::deposit_antenna_current);
-      } }),
-    timed_procedure(
       runko::symbol::push_e,
       ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
         return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
@@ -197,40 +182,41 @@ tyvi::actions::sexpr
                te::let_value(&emf::filter_current);
       } }),
     timed_procedure(
-      runko::symbol::register_edge_bc,
+      runko::symbol::register_bc,
       ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
         return parse_atom_args<
                  std::reference_wrapper<runko::simulation_context>,
-                 emf::edge_bc>(args) |
-               te::then(&emf::register_edge_bc) | te::then([] { return ta::null; });
+                 ta::atom>(args) |
+               te::then(&runko::register_bc) | te::then([] { return ta::null; });
       } }),
     timed_procedure(
-      runko::symbol::apply_edge_bc,
-      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
-        return parse_atom_args<
-                 std::reference_wrapper<runko::simulation_context>,
-                 emf::edge_bc,
-                 runko::comm_mode>(args) |
-               te::let_value(&emf::apply_edge_bc);
-      } }),
-    timed_procedure(
-      runko::symbol::apply_edge_bcs,
+      runko::symbol::apply_bcs,
       ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
         return parse_atom_args<
                  std::reference_wrapper<runko::simulation_context>,
                  runko::comm_mode>(args) |
-               te::let_value(&emf::apply_edge_bcs);
+               te::then(&runko::apply_bcs) | te::then([] { return ta::null; });
+      } }),
+    timed_procedure(
+      runko::symbol::add_bcs_j,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
+                 args) |
+               te::then(&runko::add_bcs_j) | te::then([] { return ta::null; });
+      } }),
+    timed_procedure(
+      runko::symbol::advance_bcs,
+      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
+        return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
+                 args) |
+               te::then(&runko::advance_bcs) | te::then([] { return ta::null; });
       } }),
     timed_procedure(
       runko::symbol::clear_bcs,
       ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
         return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
                  args) |
-               te::then([](runko::simulation_context& sim) {
-                 sim.template get_context_variable<emf::boundary_conditions>() =
-                   emf::boundary_conditions {};
-                 return ta::null;
-               });
+               te::then(&runko::clear_bcs) | te::then([] { return ta::null; });
       } }),
     timed_procedure(
       runko::symbol::ensure_constructed_particle_containers,
@@ -330,30 +316,6 @@ tyvi::actions::sexpr
         return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
                  args) |
                te::then(&pic::sort_particles) | te::then([] { return ta::null; });
-      } }),
-    timed_procedure(
-      runko::symbol::register_reflector_wall,
-      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
-        return parse_atom_args<
-                 std::reference_wrapper<runko::simulation_context>,
-                 pic::reflector_wall>(args) |
-               te::then(&pic::register_reflector_wall) |
-               te::then([] { return ta::null; });
-      } }),
-    timed_procedure(
-      runko::symbol::reflect_particles,
-      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
-        return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
-                 args) |
-               te::then(&pic::reflect_particles) | te::then([] { return ta::null; });
-      } }),
-    timed_procedure(
-      runko::symbol::advance_reflector_walls,
-      ta::procedure { [](const ta::sexpr& args) -> ta::sexpr_sender {
-        return parse_atom_args<std::reference_wrapper<runko::simulation_context>>(
-                 args) |
-               te::then(&pic::advance_reflector_walls) |
-               te::then([] { return ta::null; });
       } }),
     timed_procedure(
       runko::symbol::emf_snapshot,

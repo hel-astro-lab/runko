@@ -49,7 +49,7 @@ def make_antennas(config, N=1, sigma=10):
                                                                characteristic_freq=0.8 * w0,
                                                                decorrelation_rate=-0.06 * w0)
 
-    antenna_mode = runko.emf.threeD.antenna_mode
+    antenna_mode = runko.bcs.antenna_mode
     to_antenna_modes = lambda mode: antenna_mode(A=(0, 0, 1), n=mode, lap_coeffs=time_evolution)
     return list(map(to_antenna_modes, modes))
 
@@ -66,7 +66,7 @@ if __name__ == "__main__":
             tile = runko.emf.threeD.Tile(idx, config)
 
             for antenna in make_antennas(config):
-                tile.register_antenna(antenna)
+                tile.register_bc(antenna)
 
             tile_grid.add_tile(tile, idx)
 
@@ -93,7 +93,10 @@ if __name__ == "__main__":
         Q.remove()
 
         zero_fields()
-        simulation.for_one_lap(lambda x: x.grid_deposit_antenna_current())
+        def antenna_lap(x):
+            x.grid_add_bcs_j()
+            x.grid_advance_bcs()
+        simulation.for_one_lap(antenna_lap)
 
         for tile in simulation.local_tiles():
             _, _, (Jx, Jy, Jz) = tile.get_EBJ()

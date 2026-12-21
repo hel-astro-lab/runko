@@ -50,7 +50,7 @@ void
   this->vel_.resize(N);
   this->ids_.resize(N);
 
-  // Only the id distinguishes a dead slot. Pushers, depositors, and reflectors
+  // Only the id distinguishes a dead slot. Pushers, depositors, and particle BCs
   // early-return on id == dead_prtc_id, so pos_ and vel_ are never read for
   // dead particles and are left uninitialized.
   const auto w        = tyvi::mdgrid_work {};

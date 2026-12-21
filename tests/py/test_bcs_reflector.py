@@ -24,13 +24,13 @@ def make_reflector_tile():
     return config, runko.pic.threeD.Tile((0, 0, 0), config)
 
 
-class pic_reflector_wall(unittest.TestCase):
+class bcs_reflector(unittest.TestCase):
 
     def test_stationary_wall_reflects_ux(self):
         _, tile = make_reflector_tile()
 
-        wall = runko.pic.threeD.reflector_wall(walloc=5.0)
-        tile.register_reflector_wall(wall)
+        wall = runko.bcs.reflector_wall(walloc=5.0)
+        tile.register_bc(wall)
 
         tile.set_EBJ(zero, zero, zero)
 
@@ -38,7 +38,8 @@ class pic_reflector_wall(unittest.TestCase):
         tile.inject(0, [P(pos=(5.5, 5.5, 6.5), vel=(-1.0, 0.0, 0.0))])
 
         tile.push_particles()
-        tile.reflect_particles()
+        tile.deposit_current()
+        tile.apply_bcs(runko.tools.comm_mode.pic_particle)
 
         pos_x, pos_y, pos_z = tile.get_positions(0)
         vel_x, vel_y, vel_z = tile.get_velocities(0)
@@ -59,11 +60,11 @@ class pic_reflector_wall(unittest.TestCase):
         self.assertAlmostEqual(vel_z[0], 0.0, places=5)
 
 
-    def test_no_current_behind_wall_after_reflect_and_deposit(self):
+    def test_no_current_behind_wall_after_deposit_and_reflect(self):
         _, tile = make_reflector_tile()
 
-        wall = runko.pic.threeD.reflector_wall(walloc=5.0)
-        tile.register_reflector_wall(wall)
+        wall = runko.bcs.reflector_wall(walloc=5.0)
+        tile.register_bc(wall)
 
         tile.set_EBJ(zero, zero, zero)
 
@@ -78,8 +79,8 @@ class pic_reflector_wall(unittest.TestCase):
         tile.inject_to_each_cell(0, particle_generator)
 
         tile.push_particles()
-        tile.reflect_particles()
         tile.deposit_current()
+        tile.apply_bcs(runko.tools.comm_mode.pic_particle)
 
         _, _, (Jx, Jy, Jz) = tile.get_EBJ()
 
@@ -95,11 +96,50 @@ class pic_reflector_wall(unittest.TestCase):
                             f"Jz nonzero behind wall at x-index {ix}")
 
 
+    def test_reflection_conserves_charge(self):
+        """J of deposit + reflect satisfies continuity with the CIC charge density.
+
+        The motion is in the xy-plane, where zigzag deposition is exactly
+        charge conserving.
+        """
+        config, tile = make_reflector_tile()
+        tile.register_bc(runko.bcs.reflector_wall(walloc=5.0))
+        tile.set_EBJ(zero, zero, zero)
+
+        P = runko.pic.threeD.ParticleState
+        x_old = np.array([5.5, 5.5, 6.5])
+        tile.inject(0, [P(pos=tuple(x_old), vel=(-1.0, 0.3, 0.0))])
+
+        tile.push_particles()
+        tile.deposit_current()
+        tile.apply_bcs(runko.tools.comm_mode.pic_particle)
+
+        x_new = np.array([c[0] for c in tile.get_positions(0)])
+        self.assertGreater(x_new[0], 5.0)  # reflected
+
+        _, _, (Jx, Jy, Jz) = tile.get_EBJ()
+
+        def cic(x):
+            rho = np.zeros(Jx.shape)
+            i = np.floor(x).astype(int)
+            for o in np.ndindex(2, 2, 2):
+                rho[tuple(i + o)] += np.prod(1 - np.abs(x - (i + o)))
+            return rho
+
+        divJ = np.zeros(Jx.shape)
+        divJ[1:, :, :] += Jx[1:, :, :] - Jx[:-1, :, :]
+        divJ[:, 1:, :] += Jy[:, 1:, :] - Jy[:, :-1, :]
+        divJ[:, :, 1:] += Jz[:, :, 1:] - Jz[:, :, :-1]
+
+        drho = config.q0 * (cic(x_new) - cic(x_old))
+        np.testing.assert_allclose(divJ, -drho, atol=1e-6)
+
+
     def test_overflow_particle_gets_killed(self):
         _, tile = make_reflector_tile()
 
-        wall = runko.pic.threeD.reflector_wall(walloc=5.0)
-        tile.register_reflector_wall(wall)
+        wall = runko.bcs.reflector_wall(walloc=5.0)
+        tile.register_bc(wall)
 
         tile.set_EBJ(zero, zero, zero)
 
@@ -108,7 +148,8 @@ class pic_reflector_wall(unittest.TestCase):
         tile.inject(0, [P(pos=(2.0, 5.5, 6.5), vel=(-0.1, 0.0, 0.0))])
 
         tile.push_particles()
-        tile.reflect_particles()
+        tile.deposit_current()
+        tile.apply_bcs(runko.tools.comm_mode.pic_particle)
 
         # get_ids/get_positions/get_velocities filter out dead particles,
         # so the overflow particle should no longer be visible.
@@ -119,8 +160,8 @@ class pic_reflector_wall(unittest.TestCase):
     def test_particle_in_front_of_wall_unchanged(self):
         _, tile = make_reflector_tile()
 
-        wall = runko.pic.threeD.reflector_wall(walloc=5.0)
-        tile.register_reflector_wall(wall)
+        wall = runko.bcs.reflector_wall(walloc=5.0)
+        tile.register_bc(wall)
 
         tile.set_EBJ(zero, zero, zero)
 
@@ -134,7 +175,7 @@ class pic_reflector_wall(unittest.TestCase):
         px_pre, py_pre, pz_pre = tile.get_positions(0)
         vx_pre, vy_pre, vz_pre = tile.get_velocities(0)
 
-        tile.reflect_particles()
+        tile.apply_bcs(runko.tools.comm_mode.pic_particle)
 
         px, py, pz = tile.get_positions(0)
         vx, vy, vz = tile.get_velocities(0)
@@ -153,9 +194,9 @@ class pic_reflector_wall(unittest.TestCase):
 
         betawall = 0.5
         gammawall = 1.0 / np.sqrt(1.0 - betawall**2)
-        wall = runko.pic.threeD.reflector_wall(
+        wall = runko.bcs.reflector_wall(
             walloc=5.0, betawall=betawall, gammawall=gammawall)
-        tile.register_reflector_wall(wall)
+        tile.register_bc(wall)
 
         tile.set_EBJ(zero, zero, zero)
 
@@ -165,7 +206,8 @@ class pic_reflector_wall(unittest.TestCase):
         tile.inject(0, [P(pos=(5.5, 5.5, 6.5), vel=(ux0, 0.0, 0.0))])
 
         tile.push_particles()
-        tile.reflect_particles()
+        tile.deposit_current()
+        tile.apply_bcs(runko.tools.comm_mode.pic_particle)
 
         vx, vy, vz = tile.get_velocities(0)
         px, _, _ = tile.get_positions(0)
@@ -188,8 +230,8 @@ class pic_reflector_wall(unittest.TestCase):
     def test_mixed_particles_reflect_park_skip(self):
         _, tile = make_reflector_tile()
 
-        wall = runko.pic.threeD.reflector_wall(walloc=5.0)
-        tile.register_reflector_wall(wall)
+        wall = runko.bcs.reflector_wall(walloc=5.0)
+        tile.register_bc(wall)
 
         tile.set_EBJ(zero, zero, zero)
 
@@ -204,7 +246,8 @@ class pic_reflector_wall(unittest.TestCase):
         ])
 
         tile.push_particles()
-        tile.reflect_particles()
+        tile.deposit_current()
+        tile.apply_bcs(runko.tools.comm_mode.pic_particle)
 
         # Only the live particles (skip + reflect) remain visible; the
         # overflow particle is tagged dead and filtered out.

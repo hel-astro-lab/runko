@@ -3,7 +3,6 @@
 
 #include "runko/emf/yee_lattice.h"
 
-#include "runko/communication_common.h"
 #include "thrust/execution_policy.h"
 #include "thrust/for_each.h"
 #include "thrust/iterator/transform_iterator.h"
@@ -263,61 +262,6 @@ void
   const auto other_Jmds_region = other.subregion(idir, other.J_.mds());
 
   mds_add(w, other_Jmds_region, my_Jmds_region);
-}
-
-void
-  YeeLattice::apply_edge_bc(
-    const edge_bc& bc,
-    const std::size_t width,
-    const runko::comm_mode mode)
-{
-  if(width == 0) return;
-
-  const auto d     = bc.direction;
-  const auto dims  = extents_with_halo();
-  constexpr auto h = halo_size;
-  const auto Nd    = extents_wout_halo_[d];
-  const auto w     = std::min(width, Nd);
-
-  // Compute per-dimension ranges for the edge region
-  auto make_range = [&](const std::size_t dim) -> std::tuple<std::size_t, std::size_t> {
-    if(dim != d) return { 0uz, dims[dim] };
-    if(bc.side == 0) return { 0uz, h + w };
-    return { h + Nd - w, dims[dim] };
-  };
-
-  const auto xr = make_range(0);
-  const auto yr = make_range(1);
-  const auto zr = make_range(2);
-
-  auto apply = [&](auto& field, std::uint8_t mask, auto vx, auto vy, auto vz) {
-    const auto region = std::submdspan(field.mds(), xr, yr, zr);
-    tyvi::mdgrid_work {}
-      .for_each_index(
-        region,
-        [=](const auto idx) {
-          if(mask & 1u) region[idx][0] = vx;
-          if(mask & 2u) region[idx][1] = vy;
-          if(mask & 4u) region[idx][2] = vz;
-        })
-      .wait();
-  };
-
-  switch(mode) {
-    case runko::comm_mode::emf_E:
-      apply(E_, bc.E_components, bc.Ex, bc.Ey, bc.Ez);
-      break;
-    case runko::comm_mode::emf_B:
-      apply(B_, bc.B_components, bc.Bx, bc.By, bc.Bz);
-      break;
-    case runko::comm_mode::emf_J:
-      apply(J_, bc.J_components, bc.Jx, bc.Jy, bc.Jz);
-      break;
-    default:
-      throw std::runtime_error { std::format(
-        "YeeLattice::apply_edge_bc does not support given communication mode: {}",
-        mode) };
-  }
 }
 
 void

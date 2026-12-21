@@ -207,12 +207,12 @@ def emf_antenna_sanity_check():
     B0 = lambda x, y, z: (4, 5, 6)
     J0 = lambda x, y, z: (0, 0, 0)
 
-    antenna = runko.emf.threeD.antenna_mode(A=(1, 2, 3), k=(1, 2, 3))
+    antenna = runko.bcs.antenna_mode(A=(1, 2, 3), k=(1, 2, 3))
 
     for idx in tile_grid.local_tile_indices():
         tile = runko.emf.threeD.Tile(idx, conf)
         tile.set_EBJ(E0, B0, J0)
-        tile.register_antenna(antenna)
+        tile.register_bc(antenna)
         tile_grid.add_tile(tile, idx)
 
     simulation = tile_grid.configure_simulation(conf)
@@ -236,7 +236,7 @@ def emf_antenna_sanity_check():
 
 
     is_zero()
-    simulation.for_one_lap(lambda x: x.grid_deposit_antenna_current())
+    simulation.for_one_lap(lambda x: x.grid_add_bcs_j())
     is_non_zero()
 
     mpi_unittest.assertDeferredResults(asserts)
@@ -252,9 +252,9 @@ def emf_incompatible_antennas():
 
     for idx in tile_grid.local_tile_indices():
         tile = runko.emf.threeD.Tile(idx, conf)
-        antenna = runko.emf.threeD.antenna_mode(A=(1, n, 3), k=(1, 2, 3))
+        antenna = runko.bcs.antenna_mode(A=(1, n, 3), k=(1, 2, 3))
         n += 1
-        tile.register_antenna(antenna)
+        tile.register_bc(antenna)
         tile_grid.add_tile(tile, idx)
 
     ok = False
@@ -267,9 +267,9 @@ def emf_incompatible_antennas():
     mpi_unittest.assertEqual(ok, True)
 
 
-def emf_edge_bc_sanity_check():
+def emf_edge_region_sanity_check():
     """
-    Make sure that the added edge_bcs to independent tiles are copied over to
+    Make sure that the added edge_regions to independent tiles are copied over to
     the configured simulation.
     """
     conf, tile_grid = create_test_grid()
@@ -278,9 +278,9 @@ def emf_edge_bc_sanity_check():
     for idx in tile_grid.local_tile_indices():
         tile = runko.emf.threeD.Tile(idx, conf)
         tile.set_EBJ(zero, zero, zero)
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                      Ex=42.0, Ey=42.0, Ez=42.0)
-        tile.register_edge_bc(bc)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   Ex=42.0, Ey=42.0, Ez=42.0)
+        tile.register_bc(bc)
         tile_grid.add_tile(tile, idx)
 
     simulation = tile_grid.configure_simulation(conf)
@@ -292,24 +292,24 @@ def emf_edge_bc_sanity_check():
                 asserts.append(mpi_unittest.assertEqualDeferred(Ex[3, 1, 2], x))
 
     check(0)
-    simulation.for_one_lap(lambda x: x.grid_apply_edge_bcs(runko.tools.comm_mode.emf_E))
+    simulation.for_one_lap(lambda x: x.grid_apply_bcs(runko.tools.comm_mode.emf_E))
     check(42)
 
     mpi_unittest.assertDeferredResults(asserts)
 
 
-def emf_incompatible_edge_bcs():
+def emf_incompatible_edge_regions():
     """
-    Make sure that trying to use incompatible edge_bcs throws.
+    Make sure that trying to use incompatible edge_regions throws.
     """
     conf, tile_grid = create_test_grid()
     n = 1
 
     for idx in tile_grid.local_tile_indices():
         tile = runko.emf.threeD.Tile(idx, conf)
-        bc = runko.emf.threeD.edge_bc(direction=0, side=0, position=5.0,
-                                      Ex=42.0 + n, Ey=42.0, Ez=42.0)
-        tile.register_edge_bc(bc)
+        bc = runko.bcs.edge_region(direction=0, side=0, position=5.0,
+                                   Ex=42.0 + n, Ey=42.0, Ez=42.0)
+        tile.register_bc(bc)
         n += 1
         tile_grid.add_tile(tile, idx)
 
@@ -318,7 +318,7 @@ def emf_incompatible_edge_bcs():
     try:
         simulation = tile_grid.configure_simulation(conf)
     except Exception as e:
-        ok = "boundary_condition" in f"{e}"
+        ok = "edge_region" in f"{e}"
 
     mpi_unittest.assertEqual(ok, True)
 
@@ -331,5 +331,5 @@ if __name__ == "__main__":
     emf_J_exchange()
     emf_antenna_sanity_check()
     emf_incompatible_antennas()
-    emf_edge_bc_sanity_check()
-    emf_incompatible_edge_bcs()
+    emf_edge_region_sanity_check()
+    emf_incompatible_edge_regions()

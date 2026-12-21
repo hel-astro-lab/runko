@@ -81,6 +81,7 @@ Key contributors that provided additional features and/or improvements include
    senders-and-receivers
    actions
    ecs
+   boundary-conditions
 
 .. toctree::
    :caption: Developer notes:

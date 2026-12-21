@@ -113,7 +113,7 @@ if __name__ == "__main__":
                                                                        characteristic_freq=w0_num,
                                                                        decorrelation_rate=gamma0_num,
                                                                        gen=rng)
-            return runko.emf.threeD.antenna_mode(A=(0, 0, A_num), n=mode, lap_coeffs=time_evolution * random_phase)
+            return runko.bcs.antenna_mode(A=(0, 0, A_num), n=mode, lap_coeffs=time_evolution * random_phase)
 
         antenna_modes = list(map(antenna_mode_for, modes))
         bx = by = zero_field
@@ -254,10 +254,9 @@ if __name__ == "__main__":
                                bx, by, bz,
                                zero_field, zero_field, zero_field)
 
-            if conf.use_antenna:
-                for mode in antenna_modes:
-                    logger.info("registering antenna...")
-                    tile.register_antenna(mode)
+            for mode in antenna_modes:
+                logger.info("registering antenna...")
+                tile.register_bc(mode)
             for _ in range(n_e_num):
                 logger.info("Injecting particles of type 0...")
                 tile.batch_inject_to_cells(0, pgen0)
@@ -279,12 +278,12 @@ if __name__ == "__main__":
 
     def pic_simulation_step(x):
 
-        # --- half B push + wall BC ---
+        # --- half B push ---
         x.grid_push_half_b()
         x.comm_external(runko.tools.comm_mode.emf_B)
         x.comm_local(runko.tools.comm_mode.emf_B)
 
-        # --- particle push + reflect + communicate ---
+        # --- particle push + communicate ---
         x.prtcl_push()
         x.comm_external(runko.tools.comm_mode.pic_particle)
         x.comm_local(runko.tools.comm_mode.pic_particle)
@@ -306,18 +305,20 @@ if __name__ == "__main__":
                 x.comm_local(runko.tools.comm_mode.emf_J)
             x.grid_filter_current()
 
-        # --- second half B push + wall BC ---
+        # --- second half B push ---
         x.grid_push_half_b()
         x.comm_external(runko.tools.comm_mode.emf_B)
         x.comm_local(runko.tools.comm_mode.emf_B)
 
-        # --- E push + add current ---
+        # --- E push + antenna current + add current ---
         x.grid_push_e()
-        if conf.use_antenna:
-            x.grid_deposit_antenna_current()
+        x.grid_add_bcs_j()
         x.grid_add_current()
         x.comm_external(runko.tools.comm_mode.emf_E)
         x.comm_local(runko.tools.comm_mode.emf_E)
+
+        # --- advance BCs: antenna to the next lap ---
+        x.grid_advance_bcs()
 
         # --- IO ---
         x.io_average_kinetic_energy()

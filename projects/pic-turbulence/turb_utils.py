@@ -115,7 +115,7 @@ def antenna_current(antenna, lap, shape, cfl):
     """Antenna current on the Yee grid at one lap, as runko deposits it.
 
     The vector potential is laid down on the same staggered points as E, then
-    J = cfl curl_backward(curl_forward(A)) exactly as Tile::deposit_antenna_current
+    J = cfl curl_backward(curl_forward(A)) exactly as antenna_mode::add_j
     does it, so this is the discrete current the run actually saw, not its continuum
     limit.
     """

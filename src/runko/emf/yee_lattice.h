@@ -3,9 +3,7 @@
 
 #pragma once
 
-#include "runko/communication_common.h"
 #include "runko/emf/common.h"
-#include "runko/emf/edge_bc.h"
 #include "runko/emf/stencil_coefficients.h"
 #include "runko/mdgrid_common.h"
 #include "runko/particles_common.h"
@@ -307,18 +305,6 @@ public:
   /// Note that (0, 0, 0) is in the halo region.
   inline runko::EB_interpolator<value_type> auto interpolate_EB_linear_1st_unrolled(
     std::array<value_type, 3> lattice_origo_coordinates) const;
-
-  /// Apply an edge boundary condition over the given width.
-  ///
-  /// Sets field values in the edge region determined by bc.direction, bc.side,
-  /// and width cells. Field selection (E, B, or J) is controlled by mode
-  /// (comm_mode::emf_E, emf_B, or emf_J). Per-component masks in bc control
-  /// which components are set.
-  ///
-  /// The SIMD-vectorizable inner loop uses tyvi::mdgrid_work::for_each_index
-  /// with no inner loops, ensuring #pragma omp simd on the innermost dimension.
-  void
-    apply_edge_bc(const struct edge_bc& bc, std::size_t width, runko::comm_mode mode);
 
   /// Set J = 0 everywhere including in halo.
   void clear_current();
