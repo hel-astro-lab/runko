@@ -91,13 +91,13 @@ Manual CMake usage
 Manual CMake usage enables the full functionality of CMake,
 but it does not install the runko Python package.
 Use a preset to configure and build — the preset name is also the build
-directory name (each preset writes to ``<repo>/<preset-name>/`` via the
-shared ``_common`` hidden base):
+directory name (each preset writes to ``<repo>/build/<preset-name>/`` via the
+shared ``common`` hidden base):
 
 .. code:: shell
 
    cmake --preset=unix-hip -S <path/to/runko/repo>
-   cmake --build <path/to/runko/repo>/unix-hip
+   cmake --build <path/to/runko/repo>/build/unix-hip
 
 Override the build type or any cache variable with ``-D`` on either
 command, e.g. ``-DCMAKE_BUILD_TYPE=Debug``.
