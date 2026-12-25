@@ -248,6 +248,45 @@ class pic_currend_depositer_zigzag_1st_atomic(unittest.TestCase):
             self.assertAlmostEqual(Jz[*idx], 0, places=2)
 
 
+    def test_charge_is_conserved_across_a_power_of_two(self):
+        config, _ = make_test_tile()
+        config.n_tiles = [26216, 1, 1]
+        config.n_cells_per_tile = [10, 5, 5]
+        config.cfl = 0.45
+        tile = runko.pic.threeD.Tile((26214, 0, 0), config)  # holds x = 2^18
+
+        zero = lambda x, y, z: (0, 0, 0)
+        rng = np.random.default_rng(1)
+
+        def stream(x, y, z):
+            if not (262141 <= x < 262143 and 1 <= y <= 3 and 1 <= z <= 3):
+                return []
+            return [runko.pic.threeD.ParticleState(pos=(x + rng.random(), y + 0.5, z + 0.5),
+                                                   vel=(rng.uniform(0.3, 30), 0, 0))
+                    for _ in range(100)]
+
+        tile.inject_to_each_cell(0, stream)
+
+        def rho():
+            x = np.asarray(tile.get_positions(0)[0], dtype=np.float64) - 262140
+            i = np.floor(x).astype(int)
+            r = np.zeros(12)
+            np.add.at(r, i, i + 1 - x)
+            np.add.at(r, i + 1, x - i)
+            return config.q0 * r
+
+        rho0, gained = rho(), np.zeros(12)
+        for _ in range(7):
+            tile.set_EBJ(zero, zero, zero)
+            tile.push_particles()
+            tile.deposit_current()
+            Jx = np.asarray(tile.get_EBJ()[2][0], dtype=np.float64).sum(axis=(1, 2))
+            gained[1:10] += Jx[:9] - Jx[1:10]
+
+        # 27 charges if the old position is traced back in the tile frame
+        self.assertLess(np.abs(gained - (rho() - rho0))[1:9].max(), 0.05)
+
+
 if __name__ == "__main__":
     _ = runko.actions.RuntimeInstance()
     unittest.main()

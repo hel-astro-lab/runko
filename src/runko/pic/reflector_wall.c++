@@ -163,8 +163,11 @@ void
         const value_type gam    = sstd::sqrt(1.0f + dot(u, u));
         const value_type invgam = 1.0f / gam;
 
-        // unwind position one timestep backwards
-        const Vec3 pos_0 = pos_1 - c * invgam * u;
+        // finite float32 rounding safe start of a step, as in particle_current_zigzag_1st.c++
+        const Vec3 ones = Vec3(1, 1, 1);
+
+        // pos_0 = pos_1 - c * invgam * u
+        const Vec3 pos_0 = (pos_1 + (ones - c * invgam * u)) - ones;
 
         // --- masks (0.0f or 1.0f) ---
         // mask_skip: particle is in front of wall (no action needed)
@@ -217,7 +220,9 @@ void
         zigzag_deposit_single(Jmds, dep_fwd_from, dep_fwd_to, mask_refl * charge);
 
         // -q deposit: cancel behind-wall current
-        const Vec3 x1_deposit   = pos_refl - c * invgam_new * u_new;
+
+        // x1_deposit = pos_refl - c * invgam_new * u_new
+        const Vec3 x1_deposit   = (pos_refl + (ones - c * invgam_new * u_new)) - ones;
         const Vec3 dep_rev_from = p1l + mask_refl * (x1_deposit - pos_1);
         const Vec3 dep_rev_to   = p1l + mask_refl * (pos_col - pos_1);
         zigzag_deposit_single(Jmds, dep_rev_from, dep_rev_to, mask_refl * (-charge));

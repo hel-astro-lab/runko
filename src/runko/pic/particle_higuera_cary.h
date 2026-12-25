@@ -68,9 +68,12 @@ void
 
         const vt ginv2 = cfl / sstd::sqrt(cfl2 + toolbox::dot(u2, u2));
 
+        // finite float32 rounding safe: x + 1 - 1 drops the bit that a step across 2^n would lose
+        const auto one = vt { 1 };
         for(auto i = 0uz; i < 3uz; ++i) {
           vel_mds[idx][i] = u2[i] * cinv;
-          pos_mds[idx][i] += u2[i] * ginv2;
+          // pos = pos + u2 * ginv2
+          pos_mds[idx][i] = ((pos_mds[idx][i] + one) - one) + u2[i] * ginv2;
         }
       })
     .wait();

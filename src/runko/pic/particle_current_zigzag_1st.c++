@@ -81,10 +81,18 @@ emf::YeeLattice::CurrentContributions
     const value_type invgam =
       value_type { 1 } / sstd::sqrt(value_type { 1 } + toolbox::dot(u, u));
 
-    const auto x2 = Vec3v(pos_mds[idx]).template as<value_type>() -
-                    Vec3v(lattice_origo_coordinates).template as<value_type>();
+    const auto x     = Vec3v(pos_mds[idx]);
+    const auto origo = Vec3v(lattice_origo_coordinates);
 
-    const auto x1 = x2 - cfl * invgam * u;
+    // finite float32 rounding safe: x1 equals x2 of the previous lap, also across 2^n
+    static constexpr auto one = value_type { 1 };
+    const auto ones           = Vec3v(one, one, one);
+
+    // x2 = x - origo
+    const auto x2 = ((x + ones) - ones) - origo;
+
+    // x1 = x2 - cfl * invgam * u
+    const auto x1 = ((x + (ones - cfl * invgam * u)) - ones) - origo;
 
     const auto fi1 = Vec3v(sstd::floor(x1(0)), sstd::floor(x1(1)), sstd::floor(x1(2)));
     const auto fi2 = Vec3v(sstd::floor(x2(0)), sstd::floor(x2(1)), sstd::floor(x2(2)));
@@ -124,8 +132,6 @@ emf::YeeLattice::CurrentContributions
         current_ptr[offset++] = current;
       }
     };
-
-    static constexpr auto one = value_type { 1 };
 
     store_current(
       i1,
@@ -248,10 +254,18 @@ void
         const auto invgam =
           value_type { 1 } / sstd::sqrt(value_type { 1 } + toolbox::dot(u, u));
 
-        const auto x2 = Vec3v(pos_mds[idx]).template as<value_type>() -
-                        Vec3v(lattice_origo_coordinates).template as<value_type>();
+        const auto x     = Vec3v(pos_mds[idx]);
+        const auto origo = Vec3v(lattice_origo_coordinates);
 
-        const auto x1 = x2 - cfl * invgam * u;
+        // finite float32 rounding safe: x1 equals x2 of the previous lap, also across 2^n
+        static constexpr auto one = value_type { 1 };
+        const auto ones           = Vec3v(one, one, one);
+
+        // x2 = x - origo
+        const auto x2 = ((x + ones) - ones) - origo;
+
+        // x1 = x2 - cfl * invgam * u
+        const auto x1 = ((x + (ones - cfl * invgam * u)) - ones) - origo;
 
         // Float floor for relay and weight computation (pure float — no 64-bit
         // integers)
@@ -294,8 +308,6 @@ void
           sstd::atomic_add(Jy, current[1]);
           sstd::atomic_add(Jz, current[2]);
         };
-
-        static constexpr auto one = value_type { 1 };
 
         store_current(
           i1,
